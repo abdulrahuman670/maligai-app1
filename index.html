@@ -1,2064 +1,1027 @@
-```html
 <!DOCTYPE html>
 <html lang="ta">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="theme-color" content="#059669">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="மளிகை விலை">
-    <title>மளிகை விலை கணிப்பான்</title>
-
-    <!-- Google Font: Noto Sans Tamil -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        tamil: ['"Noto Sans Tamil"', 'sans-serif'],
-                    },
-                    colors: {
-                        emerald: {
-                            50: '#ecfdf5',
-                            100: '#d1fae5',
-                            500: '#10b981',
-                            600: '#059669',
-                            700: '#047857',
-                            800: '#065f46',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-
-    <style>
-        /* Mobile-first full-screen layout & safe-area support */
-        :root {
-            --sat: env(safe-area-inset-top, 0px);
-            --sab: env(safe-area-inset-bottom, 0px);
-            --sal: env(safe-area-inset-left, 0px);
-            --sar: env(safe-area-inset-right, 0px);
-        }
-
-        html, body {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            min-height: 100dvh;
-            overflow-x: hidden;
-            font-family: 'Noto Sans Tamil', sans-serif;
-            -webkit-tap-highlight-color: transparent;
-            background-color: #f1f5f9;
-            color: #0f172a;
-        }
-
-        /* App Shell: 100% width on mobile, centered mobile frame on desktop */
-        #appShell {
-            width: 100%;
-            max-width: 480px;
-            min-height: 100dvh;
-            margin: 0 auto;
-            background-color: #f8fafc;
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            padding-top: var(--sat);
-            padding-bottom: var(--sab);
-        }
-
-        @media (min-width: 500px) {
-            #appShell {
-                box-shadow: 0 0 40px rgba(15, 23, 42, 0.08);
-                border-left: 1px solid #e2e8f0;
-                border-right: 1px solid #e2e8f0;
-            }
-        }
-
-        /* Prevent iOS/Android auto-zoom on inputs */
-        input, select, textarea {
-            font-size: 16px !important;
-        }
-
-        /* Pulsing mic animation */
-        @keyframes micPulse {
-            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
-            70% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
-        }
-        .mic-listening {
-            animation: micPulse 1.3s infinite;
-            background-color: #ef4444 !important;
-            color: #ffffff !important;
-        }
-
-        /* Smooth screen transitions */
-        .screen-view {
-            display: none;
-            flex: 1;
-            flex-direction: column;
-        }
-        .screen-view.active {
-            display: flex;
-            animation: fadeIn 0.16s ease-out;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(4px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* Hide number input spinners for cleaner mobile UI */
-        input[type="number"]::-webkit-inner-spin-button,
-        input[type="number"]::-webkit-outer-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-        input[type="number"] {
-            -moz-appearance: textfield;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#059669">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="மளிகை கணிப்பான்">
+  <title>மளிகை விலை கணிப்பான்</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #059669;
+      --primary-dark: #047857;
+      --primary-light: #ecfdf5;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --danger-light: #fef2f2;
+      --blue: #2563eb;
+      --blue-light: #eff6ff;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; min-height: 100dvh;
+      font-family: 'Noto Sans Tamil', sans-serif;
+      background: var(--bg); color: var(--text);
+      overflow-x: hidden; font-size: 16px; line-height: 1.5;
+    }
+    .app-shell {
+      width: 100%; max-width: 480px; min-height: 100dvh;
+      margin: 0 auto; background: var(--bg);
+      display: flex; flex-direction: column;
+      padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
+    }
+    .header {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--primary); color: #fff;
+      padding: 14px 16px; display: flex; align-items: center;
+      justify-content: space-between; gap: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .header h1 { margin: 0; font-size: 18px; font-weight: 700; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .icon-btn {
+      background: rgba(255,255,255,0.18); color: #fff; border: none;
+      border-radius: 10px; min-width: 42px; height: 42px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 18px; cursor: pointer; padding: 0 12px; font-family: inherit; font-weight: 600;
+    }
+    .icon-btn:active { transform: scale(0.96); }
+    .screen { display: none; flex: 1; padding: 14px; flex-direction: column; gap: 14px; }
+    .screen.active { display: flex; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .search-box {
+      position: relative; display: flex; align-items: center;
+      background: #fff; border: 2px solid var(--primary);
+      border-radius: 14px; padding: 4px 6px 4px 12px; gap: 6px;
+    }
+    .search-box input {
+      flex: 1; border: none; outline: none; font-size: 16px;
+      font-family: inherit; padding: 10px 0; background: transparent; min-width: 0;
+    }
+    .mic-btn, .clear-btn {
+      border: none; background: var(--primary-light); color: var(--primary);
+      width: 42px; height: 42px; border-radius: 10px; font-size: 18px;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+    }
+    .mic-btn.listening { background: var(--danger); color: #fff; animation: pulse 1s infinite; }
+    .clear-btn { background: #f1f5f9; color: var(--muted); font-size: 15px; }
+    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+    .btn {
+      width: 100%; min-height: 48px; border: none; border-radius: 12px;
+      font-family: inherit; font-size: 16px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center;
+      justify-content: center; gap: 8px; padding: 10px 16px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-danger { background: var(--danger-light); color: var(--danger); border: 1px solid #fecaca; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn-sm { min-height: 38px; font-size: 14px; padding: 6px 12px; width: auto; }
+    .list-item {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 14px; display: flex; align-items: center;
+      justify-content: space-between; gap: 10px; cursor: pointer;
+    }
+    .list-item:active { background: var(--primary-light); }
+    .item-title { font-weight: 700; font-size: 16px; color: var(--text); }
+    .item-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .badge {
+      display: inline-block; font-size: 12px; font-weight: 600;
+      padding: 3px 8px; border-radius: 99px;
+      background: var(--primary-light); color: var(--primary-dark);
+    }
+    .price-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    .price-table th, .price-table td {
+      padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 15px;
+    }
+    .price-table th { background: #f1f5f9; font-weight: 700; color: var(--muted); font-size: 14px; }
+    .price-table td:last-child, .price-table th:last-child { text-align: right; font-weight: 700; color: var(--primary-dark); }
+    .calc-box {
+      border-radius: 14px; padding: 14px; border: 1.5px solid var(--border); background: #fff;
+    }
+    .calc-box.calc-a { border-color: #a7f3d0; background: #f0fdf4; }
+    .calc-box.calc-b { border-color: #bfdbfe; background: var(--blue-light); }
+    .calc-title { font-size: 15px; font-weight: 700; margin: 0 0 10px 0; display: flex; align-items: center; justify-content: space-between; }
+    .input-row { display: flex; gap: 8px; align-items: center; }
+    .field-label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+    .input {
+      width: 100%; min-height: 46px; padding: 10px 12px; font-size: 16px;
+      font-family: inherit; border: 1.5px solid #cbd5e1; border-radius: 10px;
+      background: #fff; outline: none;
+    }
+    .input:focus { border-color: var(--primary); }
+    .result-box {
+      margin-top: 12px; padding: 12px; border-radius: 10px;
+      background: #fff; border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .result-label { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .result-val { font-size: 22px; font-weight: 700; color: var(--primary-dark); }
+    .calc-b .result-val { color: var(--blue); }
+    .error-text { color: var(--danger); font-size: 13px; font-weight: 600; margin-top: 6px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      padding: 8px 14px; border-radius: 99px; border: 1.5px solid var(--border);
+      background: #fff; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit;
+    }
+    .chip.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .edit-pencil {
+      background: #f1f5f9; border: 1px solid var(--border); width: 38px; height: 38px;
+      border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 16px; cursor: pointer; flex-shrink: 0;
+    }
+    .toast {
+      position: fixed; bottom: calc(20px + var(--safe-bottom)); left: 50%;
+      transform: translateX(-50%); background: #0f172a; color: #fff;
+      padding: 10px 18px; border-radius: 10px; font-size: 14px; font-weight: 600;
+      z-index: 100; display: none; max-width: 90%; text-align: center;
+    }
+    .toast.show { display: block; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+      display: none; align-items: center; justify-content: center; z-index: 90; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 16px; padding: 18px; width: 100%; max-width: 360px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .empty-state { text-align: center; padding: 28px 16px; color: var(--muted); }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .qty-stepper { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+    .qty-btn {
+      width: 48px; height: 48px; border-radius: 12px; border: 1.5px solid var(--primary);
+      background: var(--primary-light); color: var(--primary-dark);
+      font-size: 22px; font-weight: 700; cursor: pointer;
+    }
+  </style>
 </head>
-<body class="font-tamil antialiased selection:bg-emerald-600 selection:text-white">
+<body>
+<div class="app-shell">
+  <!-- PIN LOCK OVERLAY -->
+  <div id="pinOverlay" class="modal-backdrop">
+    <div class="modal">
+      <h3 style="margin:0;font-size:18px;">🔒 கடவுச்சொல் (PIN) உள்ளிடவும்</h3>
+      <p style="margin:0;font-size:14px;color:var(--muted);">தொடர உங்கள் 4 இலக்க எண்ணை உள்ளிடவும்.</p>
+      <input id="pinInput" class="input" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+      <div id="pinError" class="error-text" style="display:none;"></div>
+      <button class="btn btn-primary" onclick="verifyPin()">திறக்கவும்</button>
+    </div>
+  </div>
 
-    <div id="appShell">
+  <!-- SCREEN 1: MAIN DASHBOARD – PRODUCT SEARCH -->
+  <section id="screen-search" class="screen active">
+    <header class="header" style="margin:-14px -14px 4px -14px;">
+      <h1>🛒 மளிகை விலை கணிப்பான்</h1>
+      <button class="icon-btn" onclick="goScreen('list')" title="பொருட்கள் பட்டியல்">பொருட்கள்</button>
+    </header>
 
-        <!-- =========================================================
-             SCREEN 1: முதன்மைத் திரை – பொருள் தேடல்
-        ========================================================== -->
-        <section id="screen-search" class="screen-view active">
-            <!-- Top Bar -->
-            <header class="sticky top-0 z-20 bg-emerald-600 text-white px-4 py-3.5 shadow-sm">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
-                            </svg>
-                        </div>
-                        <h1 class="text-base sm:text-lg font-bold leading-tight truncate">மளிகை விலை கணிப்பான்</h1>
-                    </div>
-
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <!-- PIN Lock Button -->
-                        <button id="pinSettingsBtn" type="button" class="min-w-[44px] min-h-[44px] rounded-xl bg-white/15 hover:bg-white/25 active:bg-white/30 flex items-center justify-center transition-colors" aria-label="பூட்டு அமைப்பு">
-                            <svg id="headerLockIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                                <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
-                            </svg>
-                        </button>
-                        <!-- Products List Button -->
-                        <button id="goToProductsBtn" type="button" class="min-h-[44px] px-3.5 rounded-xl bg-white text-emerald-700 font-bold text-sm shadow-sm active:scale-95 transition-transform flex items-center gap-1.5">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                                <line x1="8" y1="6" x2="21" y2="6"></line>
-                                <line x1="8" y1="12" x2="21" y2="12"></line>
-                                <line x1="8" y1="18" x2="21" y2="18"></line>
-                                <line x1="3" y1="6" x2="3.01" y2="6"></line>
-                                <line x1="3" y1="12" x2="3.01" y2="12"></line>
-                                <line x1="3" y1="18" x2="3.01" y2="18"></line>
-                            </svg>
-                            <span>பொருட்கள்</span>
-                        </button>
-                    </div>
-                </div>
-            </header>
-
-            <!-- Search Bar Area -->
-            <div class="px-4 pt-4 pb-2 bg-white border-b border-slate-200 sticky top-[68px] z-10">
-                <div class="relative flex items-center">
-                    <!-- Search Icon -->
-                    <svg class="w-5 h-5 text-slate-400 absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
-
-                    <input
-                        id="mainSearchInput"
-                        type="text"
-                        autocomplete="off"
-                        placeholder="பொருள் பெயரைத் தேடுங்கள்..."
-                        class="w-full min-h-[52px] pl-11 pr-24 py-3 rounded-2xl bg-slate-100 border-2 border-transparent focus:border-emerald-600 focus:bg-white focus:outline-none text-slate-900 placeholder:text-slate-400 transition-all"
-                    />
-
-                    <!-- Clear Button -->
-                    <button id="clearMainSearchBtn" type="button" class="hidden absolute right-14 min-w-[38px] min-h-[38px] rounded-full text-slate-500 hover:bg-slate-200 flex items-center justify-center" aria-label="தேடலை அழி">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <line x1="18" y1="6" x2="6" y2="18"></line>
-                            <line x1="6" y1="6" x2="18" y2="18"></line>
-                        </svg>
-                    </button>
-
-                    <!-- Voice Search Mic Button (ta-IN) -->
-                    <button id="voiceSearchBtn" type="button" class="absolute right-1.5 min-w-[44px] min-h-[44px] rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95 flex items-center justify-center transition-all shadow-sm" aria-label="தமிழ் குரல் தேடல்">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
-                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-                            <line x1="12" y1="19" x2="12" y2="23"></line>
-                            <line x1="8" y1="23" x2="16" y2="23"></line>
-                        </svg>
-                    </button>
-                </div>
-
-                <!-- Voice Listening / Recognized Text Banner -->
-                <div id="voiceStatusBanner" class="hidden mt-2.5 px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <span id="voicePulseDot" class="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping shrink-0 hidden"></span>
-                        <span id="voiceStatusText" class="font-medium truncate">கேட்கிறது... தமிழில் பேசுங்கள்</span>
-                    </div>
-                    <button id="stopVoiceBtn" type="button" class="hidden text-xs font-bold px-2.5 py-1 rounded-lg bg-red-100 text-red-700 shrink-0">நிறுத்து</button>
-                </div>
-
-                <!-- Error Banner -->
-                <div id="mainErrorBanner" class="hidden mt-2.5 px-3.5 py-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium"></div>
-            </div>
-
-            <!-- Main Search Results / Empty State -->
-            <main class="flex-1 p-4 space-y-3">
-                <!-- Loading Indicator -->
-                <div id="mainLoadingState" class="hidden py-10 text-center text-slate-500 text-sm font-medium">
-                    தரவுகள் ஏற்றப்படுகின்றன...
-                </div>
-
-                <!-- Search Results Header -->
-                <div id="searchResultsMeta" class="hidden flex items-center justify-between text-xs font-semibold text-slate-500 px-1">
-                    <span id="searchResultsCount">பொருட்கள்</span>
-                    <span>விலை காணத் தொடவும்</span>
-                </div>
-
-                <!-- Results List -->
-                <div id="mainResultsList" class="space-y-2.5"></div>
-
-                <!-- Empty Database State -->
-                <div id="emptyDbState" class="hidden bg-white rounded-2xl border border-slate-200 p-6 text-center space-y-4 mt-4">
-                    <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <h2 class="text-base font-bold text-slate-800">இன்னும் பொருட்கள் சேர்க்கப்படவில்லை</h2>
-                        <p class="text-sm text-slate-500 mt-1 leading-relaxed">
-                            உங்கள் கடையின் பொருட்களைப் புதிதாகச் சேர்க்கலாம் அல்லது சோதனைக்காக மாதிரி மளிகைப் பொருட்களைச் சேர்க்கலாம்.
-                        </p>
-                    </div>
-                    <div class="flex flex-col gap-2.5 pt-1">
-                        <button id="emptyAddProductBtn" type="button" class="w-full min-h-[48px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm active:scale-[0.99] transition-all">
-                            + புதிய பொருள் சேர்
-                        </button>
-                        <button id="importSampleProductsBtn" type="button" class="w-full min-h-[48px] rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-sm active:scale-[0.99] transition-all">
-                            மாதிரி பொருட்களைச் சேர்
-                        </button>
-                    </div>
-                </div>
-
-                <!-- No Search Match State -->
-                <div id="noSearchMatchState" class="hidden bg-white rounded-2xl border border-slate-200 p-6 text-center space-y-3 mt-4">
-                    <p class="text-base font-bold text-slate-700">பொருள் கிடைக்கவில்லை</p>
-                    <p class="text-sm text-slate-500">வேறு பெயரில் தேடவும் அல்லது இந்தப் பொருளைப் புதிதாகச் சேர்க்கவும்.</p>
-                    <button id="noMatchAddBtn" type="button" class="min-h-[48px] px-5 rounded-xl bg-emerald-600 text-white font-bold text-sm">
-                        + புதிய பொருள் சேர்
-                    </button>
-                </div>
-            </main>
-        </section>
-
-
-        <!-- =========================================================
-             SCREEN 2: பொருள் விலை கணக்கீடு
-        ========================================================== -->
-        <section id="screen-calculator" class="screen-view">
-            <!-- Header -->
-            <header class="sticky top-0 z-20 bg-emerald-600 text-white px-3 py-3 shadow-sm flex items-center justify-between gap-2">
-                <button id="calcBackBtn" type="button" class="min-w-[44px] min-h-[44px] rounded-xl bg-white/15 active:bg-white/25 flex items-center justify-center shrink-0" aria-label="பின்செல்">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                        <polyline points="15 18 9 12 15 6"></polyline>
-                    </svg>
-                </button>
-                <div class="min-w-0 flex-1 text-center">
-                    <h2 id="calcProductName" class="text-base font-bold truncate">பொருள் பெயர்</h2>
-                    <span id="calcCategoryBadge" class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/20 mt-0.5">கிராம்</span>
-                </div>
-                <button id="calcEditBtn" type="button" class="min-w-[44px] min-h-[44px] rounded-xl bg-white/15 active:bg-white/25 flex items-center justify-center shrink-0" aria-label="பொருள் திருத்து">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                    </svg>
-                </button>
-            </header>
-
-            <main class="flex-1 p-4 space-y-4">
-                <!-- Base Price Banner -->
-                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex items-center justify-between">
-                    <div>
-                        <p class="text-xs font-semibold text-emerald-700">அடிப்படை விலை</p>
-                        <p id="calcBasePriceText" class="text-xl font-bold text-emerald-900 mt-0.5">₹0.00 / கிலோ</p>
-                    </div>
-                    <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg">
-                        ₹
-                    </div>
-                </div>
-
-                <!-- A & B: GRAMS / LITERS OPTIONS TABLE -->
-                <div id="calcWeightVolumeSection" class="hidden space-y-4">
-                    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-                        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-                            <h3 id="calcTableTitle" class="text-sm font-bold text-slate-800">எடை வாரியான விலை</h3>
-                            <span class="text-xs font-semibold text-slate-500">விலை (₹)</span>
-                        </div>
-                        <div id="calcOptionsList" class="divide-y divide-slate-100">
-                            <!-- Dynamically generated rows -->
-                        </div>
-                    </div>
-
-                    <!-- Independent Amount-Based Calculator -->
-                    <div class="bg-white rounded-2xl border-2 border-emerald-600/25 p-4 shadow-sm space-y-3">
-                        <div class="flex items-center gap-2">
-                            <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                                    <rect x="4" y="2" width="16" height="20" rx="2"></rect>
-                                    <line x1="8" y1="6" x2="16" y2="6"></line>
-                                    <line x1="8" y1="10" x2="16" y2="10"></line>
-                                    <line x1="8" y1="14" x2="12" y2="14"></line>
-                                </svg>
-                            </div>
-                            <h3 id="amountCalcTitle" class="text-sm font-bold text-slate-800">தொகைக்கு ஏற்ப எடை கணக்கீடு</h3>
-                        </div>
-
-                        <div>
-                            <label for="amountCalcInput" class="block text-xs font-semibold text-slate-600 mb-1.5">வாடிக்கையாளர் கேட்கும் தொகை (₹)</label>
-                            <div class="relative flex items-center">
-                                <span class="absolute left-4 text-lg font-bold text-slate-500">₹</span>
-                                <input
-                                    id="amountCalcInput"
-                                    type="number"
-                                    inputmode="decimal"
-                                    min="0"
-                                    step="any"
-                                    placeholder="எ.கா: 100"
-                                    class="w-full min-h-[52px] pl-10 pr-12 py-3 rounded-xl bg-slate-50 border border-slate-300 focus:border-emerald-600 focus:bg-white focus:outline-none font-bold text-slate-900"
-                                />
-                                <button id="clearAmountCalcBtn" type="button" class="hidden absolute right-2 min-w-[36px] min-h-[36px] rounded-lg text-slate-400 hover:bg-slate-200 flex items-center justify-center" aria-label="அழி">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                        <line x1="18" y1="6" x2="6" y2="18"></line>
-                                        <line x1="6" y1="6" x2="18" y2="18"></line>
-                                    </svg>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Validation Error -->
-                        <div id="amountCalcError" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></div>
-
-                        <!-- Result Box -->
-                        <div id="amountCalcResultBox" class="hidden bg-emerald-600 text-white rounded-xl p-4 space-y-2">
-                            <p id="amountCalcResultLabel" class="text-xs font-medium text-emerald-100">கொடுக்க வேண்டிய எடை</p>
-                            <div class="flex items-baseline justify-between gap-2 flex-wrap">
-                                <span id="amountCalcPrimaryResult" class="text-2xl font-bold">0 கி</span>
-                                <span id="amountCalcSecondaryResult" class="text-sm font-semibold bg-white/20 px-2.5 py-1 rounded-lg">0.000 கிலோ</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- C: PIECE CATEGORY SECTION (No grams/liters/amount-to-weight) -->
-                <div id="calcPieceSection" class="hidden space-y-4">
-                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-                        <h3 class="text-sm font-bold text-slate-800">எண்ணிக்கை வாரியான விலை கணக்கீடு</h3>
-
-                        <div>
-                            <label for="pieceQtyInput" class="block text-xs font-semibold text-slate-600 mb-2">எண்ணிக்கை</label>
-                            <div class="flex items-center gap-3">
-                                <button id="pieceDecBtn" type="button" class="min-w-[52px] min-h-[52px] rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 font-bold text-2xl flex items-center justify-center">
-                                    −
-                                </button>
-                                <input
-                                    id="pieceQtyInput"
-                                    type="number"
-                                    inputmode="numeric"
-                                    min="1"
-                                    step="1"
-                                    value="1"
-                                    class="flex-1 min-h-[52px] text-center rounded-xl bg-slate-50 border border-slate-300 focus:border-emerald-600 focus:bg-white focus:outline-none font-bold text-xl text-slate-900"
-                                />
-                                <button id="pieceIncBtn" type="button" class="min-w-[52px] min-h-[52px] rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-2xl flex items-center justify-center">
-                                    +
-                                </button>
-                            </div>
-                        </div>
-
-                        <div id="pieceQtyError" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></div>
-
-                        <div class="bg-emerald-600 text-white rounded-xl p-4 flex items-center justify-between">
-                            <div>
-                                <p class="text-xs font-medium text-emerald-100">மொத்த விலை</p>
-                                <p id="pieceFormulaNote" class="text-xs text-emerald-100/90 mt-0.5">₹10.00 × 1</p>
-                            </div>
-                            <span id="pieceTotalResult" class="text-2xl font-bold">₹10.00</span>
-                        </div>
-                    </div>
-                </div>
-            </main>
-        </section>
-
-
-        <!-- =========================================================
-             SCREEN 3: பொருட்கள் பட்டியல்
-        ========================================================== -->
-        <section id="screen-products" class="screen-view">
-            <!-- Header -->
-            <header class="sticky top-0 z-20 bg-emerald-600 text-white px-3 py-3 shadow-sm flex items-center justify-between gap-2">
-                <button id="productsBackBtn" type="button" class="min-w-[44px] min-h-[44px] rounded-xl bg-white/15 active:bg-white/25 flex items-center justify-center shrink-0" aria-label="பின்செல்">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                        <polyline points="15 18 9 12 15 6"></polyline>
-                    </svg>
-                </button>
-                <h2 class="text-base font-bold truncate flex-1 text-center">பொருட்கள் பட்டியல்</h2>
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <!-- Backup / Restore Button -->
-                    <button id="openBackupModalBtn" type="button" class="min-w-[44px] min-h-[44px] rounded-xl bg-white/15 active:bg-white/25 flex items-center justify-center" aria-label="காப்பு மற்றும் மீட்டெடுப்பு">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                            <polyline points="7 10 12 15 17 10"></polyline>
-                            <line x1="12" y1="15" x2="12" y2="3"></line>
-                        </svg>
-                    </button>
-                    <!-- Plus (+) Button to Add Product -->
-                    <button id="addProductPlusBtn" type="button" class="min-w-[44px] min-h-[44px] rounded-xl bg-white text-emerald-700 active:scale-95 flex items-center justify-center shadow-sm" aria-label="புதிய பொருள் சேர்">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
-                            <line x1="12" y1="5" x2="12" y2="19"></line>
-                            <line x1="5" y1="12" x2="19" y2="12"></line>
-                        </svg>
-                    </button>
-                </div>
-            </header>
-
-            <!-- Filter & Search Bar -->
-            <div class="bg-white border-b border-slate-200 px-4 py-3 space-y-3 sticky top-[68px] z-10">
-                <div class="relative flex items-center">
-                    <svg class="w-5 h-5 text-slate-400 absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
-                    <input
-                        id="listSearchInput"
-                        type="text"
-                        autocomplete="off"
-                        placeholder="பட்டியலில் தேடுங்கள்..."
-                        class="w-full min-h-[48px] pl-11 pr-4 py-2.5 rounded-xl bg-slate-100 border-2 border-transparent focus:border-emerald-600 focus:bg-white focus:outline-none text-slate-900 placeholder:text-slate-400"
-                    />
-                </div>
-
-                <!-- Category Filter Chips -->
-                <div id="categoryFilterBar" class="flex items-center gap-2 overflow-x-auto pb-0.5">
-                    <button type="button" data-filter="ALL" class="filter-chip min-h-[38px] px-3.5 rounded-xl text-xs font-bold whitespace-nowrap bg-emerald-600 text-white">அனைத்தும்</button>
-                    <button type="button" data-filter="GRAMS" class="filter-chip min-h-[38px] px-3.5 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700">கிராம்</button>
-                    <button type="button" data-filter="LITERS" class="filter-chip min-h-[38px] px-3.5 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700">லிட்டர்</button>
-                    <button type="button" data-filter="PIECE" class="filter-chip min-h-[38px] px-3.5 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700">எண்ணிக்கை</button>
-                </div>
-            </div>
-
-            <!-- Product List -->
-            <main class="flex-1 p-4 space-y-2.5">
-                <div class="flex items-center justify-between text-xs font-semibold text-slate-500 px-1">
-                    <span id="productsCountLabel">மொத்தப் பொருட்கள்: 0</span>
-                </div>
-                <div id="productsListContainer" class="space-y-2.5"></div>
-            </main>
-        </section>
-
-
-        <!-- =========================================================
-             SCREEN 4: புதிய பொருள் சேர்
-        ========================================================== -->
-        <section id="screen-add" class="screen-view">
-            <header class="sticky top-0 z-20 bg-emerald-600 text-white px-3 py-3 shadow-sm flex items-center gap-2">
-                <button id="addBackBtn" type="button" class="min-w-[44px] min-h-[44px] rounded-xl bg-white/15 active:bg-white/25 flex items-center justify-center shrink-0" aria-label="பின்செல்">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                        <polyline points="15 18 9 12 15 6"></polyline>
-                    </svg>
-                </button>
-                <h2 class="text-base font-bold truncate">புதிய பொருள் சேர்</h2>
-            </header>
-
-            <main class="flex-1 p-4">
-                <form id="addProductForm" class="bg-white rounded-2xl border border-slate-200 p-4 space-y-4 shadow-sm" novalidate>
-                    <div id="addFormError" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
-
-                    <!-- Tamil Name -->
-                    <div>
-                        <label for="addTamilName" class="block text-xs font-bold text-slate-700 mb-1.5">தமிழ் பொருள் பெயர் *</label>
-                        <input id="addTamilName" type="text" required placeholder="எ.கா: மல்லித்தூள்" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-emerald-600 focus:bg-white focus:outline-none" />
-                    </div>
-
-                    <!-- English Name (Optional internal search) -->
-                    <div>
-                        <label for="addEnglishName" class="block text-xs font-bold text-slate-700 mb-1.5">ஆங்கிலப் பெயர் (விருப்பத்திற்கு)</label>
-                        <input id="addEnglishName" type="text" placeholder="தேடலுக்கு உதவும் ஆங்கிலப் பெயர்" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-emerald-600 focus:bg-white focus:outline-none" />
-                    </div>
-
-                    <!-- Search Aliases -->
-                    <div>
-                        <label for="addAliases" class="block text-xs font-bold text-slate-700 mb-1.5">மாற்றுப் பெயர்கள் / தேடல் சொற்கள்</label>
-                        <input id="addAliases" type="text" placeholder="கமா (,) இட்டு எழுதவும்" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-emerald-600 focus:bg-white focus:outline-none" />
-                    </div>
-
-                    <!-- Category Selection -->
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">வகை தேர்வு *</label>
-                        <div class="grid grid-cols-3 gap-2" id="addCategoryGroup">
-                            <button type="button" data-cat="GRAMS" class="add-cat-btn min-h-[48px] px-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 font-bold text-xs transition-all">கிராம் (கிலோ)</button>
-                            <button type="button" data-cat="LITERS" class="add-cat-btn min-h-[48px] px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-bold text-xs transition-all">லிட்டர்</button>
-                            <button type="button" data-cat="PIECE" class="add-cat-btn min-h-[48px] px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-bold text-xs transition-all">எண்ணிக்கை</button>
-                        </div>
-                    </div>
-
-                    <!-- Base Price -->
-                    <div>
-                        <label id="addBasePriceLabel" for="addBasePrice" class="block text-xs font-bold text-slate-700 mb-1.5">கிலோ விலை (₹) *</label>
-                        <div class="relative flex items-center">
-                            <span class="absolute left-3.5 font-bold text-slate-500">₹</span>
-                            <input id="addBasePrice" type="number" inputmode="decimal" min="0.01" step="any" required placeholder="0.00" class="w-full min-h-[48px] pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-emerald-600 focus:bg-white focus:outline-none font-bold" />
-                        </div>
-                    </div>
-
-                    <!-- Category-Dependent Options (Hidden for PIECE) -->
-                    <div id="addOptionsWrapper">
-                        <label id="addOptionsLabel" class="block text-xs font-bold text-slate-700 mb-2">கிடைக்கும் எடை அளவுகள் *</label>
-                        <div id="addOptionsGrid" class="grid grid-cols-3 gap-2">
-                            <!-- Populated dynamically -->
-                        </div>
-                    </div>
-
-                    <button type="submit" id="addSubmitBtn" class="w-full min-h-[52px] rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-base shadow-sm transition-all">
-                        சேமி
-                    </button>
-                </form>
-            </main>
-        </section>
-
-
-        <!-- =========================================================
-             SCREEN 5: பொருள் திருத்து
-        ========================================================== -->
-        <section id="screen-edit" class="screen-view">
-            <header class="sticky top-0 z-20 bg-emerald-600 text-white px-3 py-3 shadow-sm flex items-center gap-2">
-                <button id="editBackBtn" type="button" class="min-w-[44px] min-h-[44px] rounded-xl bg-white/15 active:bg-white/25 flex items-center justify-center shrink-0" aria-label="பின்செல்">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                        <polyline points="15 18 9 12 15 6"></polyline>
-                    </svg>
-                </button>
-                <h2 class="text-base font-bold truncate">பொருள் திருத்து</h2>
-            </header>
-
-            <main class="flex-1 p-4 space-y-4">
-                <form id="editProductForm" class="bg-white rounded-2xl border border-slate-200 p-4 space-y-4 shadow-sm" novalidate>
-                    <input type="hidden" id="editProductId" />
-                    <div id="editFormError" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
-
-                    <!-- Tamil Name -->
-                    <div>
-                        <label for="editTamilName" class="block text-xs font-bold text-slate-700 mb-1.5">தமிழ் பொருள் பெயர் *</label>
-                        <input id="editTamilName" type="text" required class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-emerald-600 focus:bg-white focus:outline-none" />
-                    </div>
-
-                    <!-- English Name -->
-                    <div>
-                        <label for="editEnglishName" class="block text-xs font-bold text-slate-700 mb-1.5">ஆங்கிலப் பெயர் (விருப்பத்திற்கு)</label>
-                        <input id="editEnglishName" type="text" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-emerald-600 focus:bg-white focus:outline-none" />
-                    </div>
-
-                    <!-- Aliases -->
-                    <div>
-                        <label for="editAliases" class="block text-xs font-bold text-slate-700 mb-1.5">மாற்றுப் பெயர்கள் / தேடல் சொற்கள்</label>
-                        <input id="editAliases" type="text" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-emerald-600 focus:bg-white focus:outline-none" />
-                    </div>
-
-                    <!-- Category -->
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">வகை தேர்வு *</label>
-                        <div class="grid grid-cols-3 gap-2" id="editCategoryGroup">
-                            <button type="button" data-cat="GRAMS" class="edit-cat-btn min-h-[48px] px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-bold text-xs transition-all">கிராம் (கிலோ)</button>
-                            <button type="button" data-cat="LITERS" class="edit-cat-btn min-h-[48px] px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-bold text-xs transition-all">லிட்டர்</button>
-                            <button type="button" data-cat="PIECE" class="edit-cat-btn min-h-[48px] px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-bold text-xs transition-all">எண்ணிக்கை</button>
-                        </div>
-                    </div>
-
-                    <!-- Base Price -->
-                    <div>
-                        <label id="editBasePriceLabel" for="editBasePrice" class="block text-xs font-bold text-slate-700 mb-1.5">கிலோ விலை (₹) *</label>
-                        <div class="relative flex items-center">
-                            <span class="absolute left-3.5 font-bold text-slate-500">₹</span>
-                            <input id="editBasePrice" type="number" inputmode="decimal" min="0.01" step="any" required class="w-full min-h-[48px] pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-emerald-600 focus:bg-white focus:outline-none font-bold" />
-                        </div>
-                    </div>
-
-                    <!-- Live Recalculation Preview Strip -->
-                    <div id="editLivePreview" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-1.5">
-                        <p class="text-[11px] font-bold text-emerald-800">தானியங்கி விலை முன்னோட்டம்</p>
-                        <div id="editLivePreviewItems" class="flex flex-wrap gap-2 text-xs font-semibold text-emerald-900"></div>
-                    </div>
-
-                    <!-- Category-Dependent Options -->
-                    <div id="editOptionsWrapper">
-                        <label id="editOptionsLabel" class="block text-xs font-bold text-slate-700 mb-2">கிடைக்கும் எடை அளவுகள் *</label>
-                        <div id="editOptionsGrid" class="grid grid-cols-3 gap-2"></div>
-                    </div>
-
-                    <button type="submit" id="editSubmitBtn" class="w-full min-h-[52px] rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-base shadow-sm transition-all">
-                        மாற்றங்களைச் சேமி
-                    </button>
-
-                    <button type="button" id="openDeleteModalBtn" class="w-full min-h-[48px] rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-sm transition-all">
-                        பொருளை நீக்கு
-                    </button>
-                </form>
-            </main>
-        </section>
-
+    <div class="search-box">
+      <input id="mainSearchInput" type="text" placeholder="பொருளைத் தேடுங்கள் (எ.கா: மல்லித்தூள்)..." autocomplete="off">
+      <button id="clearSearchBtn" class="clear-btn" style="display:none;" onclick="clearMainSearch()" title="அழி">✕</button>
+      <button id="voiceBtn" class="mic-btn" onclick="startVoiceSearch()" title="தமிழ் குரல் தேடல்">🎤</button>
     </div>
 
-    <!-- =========================================================
-         MODALS & OVERLAYS (100% TAMIL)
-    ========================================================== -->
+    <div id="voiceStatus" style="display:none;font-size:13px;color:var(--primary-dark);font-weight:600;padding:4px 8px;background:var(--primary-light);border-radius:8px;"></div>
+    <div id="searchResults" style="display:flex;flex-direction:column;gap:10px;"></div>
 
-    <!-- Delete Confirmation Modal -->
-    <div id="deleteConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-xl">
-            <h3 class="text-base font-bold text-slate-900">பொருளை நீக்கவா?</h3>
-            <p id="deleteConfirmMessage" class="text-sm text-slate-600 leading-relaxed">இந்தப் பொருளை நிரந்தரமாக நீக்க வேண்டுமா?</p>
-            <div class="flex items-center gap-2.5 pt-1">
-                <button id="cancelDeleteBtn" type="button" class="flex-1 min-h-[48px] rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">ரத்து செய்</button>
-                <button id="confirmDeleteBtn" type="button" class="flex-1 min-h-[48px] rounded-xl bg-red-600 text-white font-bold text-sm">நீக்கு</button>
-            </div>
+    <div id="emptyDashboard" class="card empty-state" style="display:none;">
+      <div style="font-size:36px;margin-bottom:8px;">📦</div>
+      <div style="font-weight:700;color:var(--text);margin-bottom:6px;">பொருட்கள் எதுவும் இல்லை</div>
+      <div style="font-size:14px;margin-bottom:14px;">புதிய பொருட்களைச் சேர்க்கவும் அல்லது மாதிரிப் பொருட்களை ஏற்றவும்.</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn btn-primary" onclick="seedSampleProducts()">மாதிரி பொருட்களைச் சேர்</button>
+        <button class="btn btn-outline" onclick="openAddScreen()">+ புதிய பொருள் சேர்</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: SEARCHED PRODUCT – PRICE CALCULATOR -->
+  <section id="screen-calc" class="screen">
+    <header class="header" style="margin:-14px -14px 4px -14px;">
+      <button class="icon-btn" onclick="goScreen('search')">←</button>
+      <h1 id="calcHeaderTitle">விலை கணக்கீடு</h1>
+      <button class="icon-btn" onclick="openEditScreen(currentProduct.id)" title="திருத்து">✏️</button>
+    </header>
+
+    <div class="card">
+      <div class="row-between">
+        <div>
+          <div id="calcProductName" style="font-size:20px;font-weight:700;"></div>
+          <div id="calcProductCategory" class="badge" style="margin-top:4px;"></div>
         </div>
-    </div>
-
-    <!-- Backup & Restore Modal -->
-    <div id="backupModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-xl">
-            <div class="flex items-center justify-between">
-                <h3 class="text-base font-bold text-slate-900">தரவு காப்பு & மீட்டெடுப்பு</h3>
-                <button id="closeBackupModalBtn" type="button" class="min-w-[36px] min-h-[36px] rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center" aria-label="மூடு">✕</button>
-            </div>
-            <p class="text-xs text-slate-600 leading-relaxed">உங்கள் அனைத்துப் பொருட்களையும் கோப்பாகச் சேமிக்கலாம் அல்லது பழைய காப்புக் கோப்பை மீட்டெடுக்கலாம்.</p>
-            <div class="space-y-2.5">
-                <button id="exportBackupBtn" type="button" class="w-full min-h-[48px] rounded-xl bg-emerald-600 text-white font-bold text-sm">
-                    காப்பு கோப்பைப் பதிவிறக்கு
-                </button>
-                <label class="w-full min-h-[48px] rounded-xl bg-slate-100 text-slate-800 border border-slate-300 font-bold text-sm flex items-center justify-center cursor-pointer">
-                    <span>காப்பு கோப்பை மீட்டெடு</span>
-                    <input id="importBackupInput" type="file" accept=".json,application/json" class="hidden" />
-                </label>
-            </div>
-            <!-- Restore Confirmation Sub-panel -->
-            <div id="restoreConfirmPanel" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-200 space-y-3">
-                <p id="restoreSummaryText" class="text-xs font-semibold text-amber-900"></p>
-                <div class="flex gap-2">
-                    <button id="restoreMergeBtn" type="button" class="flex-1 min-h-[44px] rounded-xl bg-emerald-600 text-white font-bold text-xs">இணைத்து சேமி</button>
-                    <button id="restoreReplaceBtn" type="button" class="flex-1 min-h-[44px] rounded-xl bg-amber-600 text-white font-bold text-xs">முழுதும் மாற்று</button>
-                </div>
-            </div>
+        <div style="text-align:right;">
+          <div style="font-size:12px;color:var(--muted);">அடிப்படை விலை</div>
+          <div id="calcBasePrice" style="font-size:20px;font-weight:700;color:var(--primary-dark);"></div>
         </div>
+      </div>
     </div>
 
-    <!-- PIN Settings Modal -->
-    <div id="pinModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-xl">
-            <div class="flex items-center justify-between">
-                <h3 class="text-base font-bold text-slate-900">தனியுரிமை பூட்டு அமைப்பு</h3>
-                <button id="closePinModalBtn" type="button" class="min-w-[36px] min-h-[36px] rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center" aria-label="மூடு">✕</button>
-            </div>
-            <p id="pinModalDesc" class="text-xs text-slate-600 leading-relaxed">
-                உங்கள் கடையின் விலை விவரங்களைப் பாதுகாக்க 4 இலக்க ரகசிய எண்ணை அமைக்கலாம்.
-            </p>
-            <div id="pinModalError" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></div>
+    <!-- WEIGHT / VOLUME PRICE TABLE -->
+    <div id="calcTableCard" class="card">
+      <div style="font-weight:700;font-size:15px;margin-bottom:4px;" id="calcTableHeading">எடை வாரியான விலை</div>
+      <table class="price-table">
+        <thead>
+          <tr><th id="calcColUnit">எடை</th><th>விலை</th></tr>
+        </thead>
+        <tbody id="calcTableBody"></tbody>
+      </table>
+    </div>
 
-            <!-- Set PIN View -->
-            <div id="setPinSection" class="space-y-3">
-                <input id="newPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="4 இலக்க எண் (எ.கா: 1234)" class="w-full min-h-[48px] text-center tracking-[0.5em] font-bold rounded-xl bg-slate-50 border border-slate-300 focus:border-emerald-600 focus:outline-none" />
-                <button id="savePinBtn" type="button" class="w-full min-h-[48px] rounded-xl bg-emerald-600 text-white font-bold text-sm">பூட்டை அமை</button>
-            </div>
+    <!-- CALCULATOR A: AMOUNT -> WEIGHT / VOLUME -->
+    <div id="calcAmountBox" class="calc-box calc-a">
+      <div class="calc-title">
+        <span id="calcATitle">💰 தொகைக்கு ஏற்ப எடை கணக்கீடு</span>
+        <button class="btn btn-secondary btn-sm" onclick="resetCalcA()">அழி</button>
+      </div>
+      <label class="field-label" for="amountInput">வாடிக்கையாளர் கேட்கும் தொகை (₹)</label>
+      <div class="input-row">
+        <input id="amountInput" class="input" type="number" inputmode="decimal" min="0" step="any" placeholder="எ.கா: 100">
+      </div>
+      <div id="calcAError" class="error-text" style="display:none;"></div>
+      <div id="calcAResult" class="result-box" style="display:none;">
+        <span class="result-label" id="calcAResultLabel">கொடுக்க வேண்டிய எடை</span>
+        <span class="result-val" id="calcAResultVal"></span>
+        <span style="font-size:13px;color:var(--muted);" id="calcAResultSub"></span>
+      </div>
+    </div>
 
-            <!-- Manage Existing PIN View -->
-            <div id="managePinSection" class="hidden space-y-2.5">
-                <button id="lockNowBtn" type="button" class="w-full min-h-[48px] rounded-xl bg-emerald-600 text-white font-bold text-sm">இப்போதே பூட்டு</button>
-                <button id="removePinBtn" type="button" class="w-full min-h-[48px] rounded-xl bg-red-50 text-red-700 border border-red-200 font-bold text-sm">பூட்டை நீக்கு</button>
-            </div>
+    <!-- CALCULATOR B: WEIGHT / VOLUME -> PRICE (NEW FEATURE) -->
+    <div id="calcWeightBox" class="calc-box calc-b">
+      <div class="calc-title">
+        <span id="calcBTitle">⚖️ எடைக்கு ஏற்ப விலை கணக்கீடு</span>
+        <button class="btn btn-secondary btn-sm" onclick="resetCalcB()">அழி</button>
+      </div>
+      <label class="field-label" id="calcBInputLabel" for="weightInput">எத்தனை கிராம் கொடுக்க வேண்டும்?</label>
+      <div class="input-row">
+        <input id="weightInput" class="input" type="number" inputmode="decimal" min="0" step="any" placeholder="எ.கா: 250">
+      </div>
+      <div id="calcBError" class="error-text" style="display:none;"></div>
+      <div id="calcBResult" class="result-box" style="display:none;">
+        <span class="result-label">கொடுக்க வேண்டிய விலை</span>
+        <span class="result-val" id="calcBResultVal"></span>
+        <span style="font-size:13px;color:var(--muted);" id="calcBResultSub"></span>
+      </div>
+    </div>
+
+    <!-- PIECE CALCULATOR -->
+    <div id="calcPieceBox" class="calc-box calc-a" style="display:none;">
+      <div class="calc-title">
+        <span>🔢 எண்ணிக்கை விலை கணக்கீடு</span>
+        <button class="btn btn-secondary btn-sm" onclick="resetPieceCalc()">அழி</button>
+      </div>
+      <label class="field-label" for="pieceQtyInput">எண்ணிக்கை</label>
+      <div class="qty-stepper">
+        <button class="qty-btn" onclick="stepPiece(-1)">−</button>
+        <input id="pieceQtyInput" class="input" style="text-align:center;font-weight:700;" type="number" inputmode="numeric" min="1" value="1">
+        <button class="qty-btn" onclick="stepPiece(1)">+</button>
+      </div>
+      <div id="pieceError" class="error-text" style="display:none;"></div>
+      <div class="result-box">
+        <span class="result-label">மொத்த விலை</span>
+        <span class="result-val" id="pieceTotalVal">₹0.00</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: PRODUCT LIST DASHBOARD -->
+  <section id="screen-list" class="screen">
+    <header class="header" style="margin:-14px -14px 4px -14px;">
+      <button class="icon-btn" onclick="goScreen('search')">←</button>
+      <h1>பொருட்கள் பட்டியல்</h1>
+      <button class="icon-btn" onclick="openAddScreen()" title="புதிய பொருள் சேர்">＋</button>
+    </header>
+
+    <input id="listSearchInput" class="input" type="text" placeholder="பட்டியலில் தேடுங்கள்...">
+
+    <div class="chips" id="categoryFilters">
+      <button class="chip selected" data-cat="ALL" onclick="setListFilter('ALL', this)">அனைத்தும்</button>
+      <button class="chip" data-cat="GRAMS" onclick="setListFilter('GRAMS', this)">கிராம்</button>
+      <button class="chip" data-cat="LITERS" onclick="setListFilter('LITERS', this)">லிட்டர்</button>
+      <button class="chip" data-cat="PIECE" onclick="setListFilter('PIECE', this)">எண்ணிக்கை</button>
+    </div>
+
+    <div id="productListContainer" style="display:flex;flex-direction:column;gap:10px;"></div>
+
+    <div class="card" style="margin-top:auto;">
+      <div style="font-weight:700;font-size:14px;margin-bottom:10px;">தரவு மற்றும் பாதுகாப்பு</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" onclick="exportBackup()">காப்புப்பிரதி (Backup)</button>
+        <button class="btn btn-secondary btn-sm" onclick="document.getElementById('restoreFile').click()">மீட்டெடு (Restore)</button>
+        <button class="btn btn-secondary btn-sm" onclick="openPinSetup()">🔒 PIN பூட்டு</button>
+        <input id="restoreFile" type="file" accept=".json" style="display:none;" onchange="importBackup(event)">
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 4 & 5: ADD / EDIT PRODUCT -->
+  <section id="screen-form" class="screen">
+    <header class="header" style="margin:-14px -14px 4px -14px;">
+      <button class="icon-btn" onclick="goScreen('list')">←</button>
+      <h1 id="formHeaderTitle">புதிய பொருள் சேர்</h1>
+      <div style="width:42px;"></div>
+    </header>
+
+    <form id="productForm" class="card" style="display:flex;flex-direction:column;gap:12px;" onsubmit="saveProductForm(event)">
+      <input type="hidden" id="formProductId">
+
+      <div>
+        <label class="field-label" for="formTamilName">தமிழ் பொருள் பெயர் *</label>
+        <input id="formTamilName" class="input" type="text" required placeholder="எ.கா: மல்லித்தூள்">
+      </div>
+
+      <div>
+        <label class="field-label" for="formEnglishName">ஆங்கிலப் பெயர் (தேடல் உதவிக்கு)</label>
+        <input id="formEnglishName" class="input" type="text" placeholder="எ.கா: Coriander powder">
+      </div>
+
+      <div>
+        <label class="field-label" for="formAliases">மாற்றுப் பெயர்கள் (கமா இட்டு எழுதவும்)</label>
+        <input id="formAliases" class="input" type="text" placeholder="எ.கா: malli, malli thool, தனியா தூள்">
+      </div>
+
+      <div>
+        <label class="field-label">பொருள் வகை *</label>
+        <div class="chips" id="formCategoryChips">
+          <button type="button" class="chip selected" data-val="GRAMS" onclick="selectFormCategory('GRAMS')">கிராம் (கிலோ)</button>
+          <button type="button" class="chip" data-val="LITERS" onclick="selectFormCategory('LITERS')">லிட்டர்</button>
+          <button type="button" class="chip" data-val="PIECE" onclick="selectFormCategory('PIECE')">எண்ணிக்கை</button>
         </div>
+      </div>
+
+      <div>
+        <label class="field-label" id="formPriceLabel" for="formBasePrice">அடிப்படை விலை (₹ / கிலோ) *</label>
+        <input id="formBasePrice" class="input" type="number" inputmode="decimal" min="0.01" step="any" required placeholder="எ.கா: 130">
+      </div>
+
+      <div id="formOptionsWrapper">
+        <label class="field-label" id="formOptionsLabel">கிடைக்கும் எடை அளவுகள் *</label>
+        <div class="chips" id="formOptionChips"></div>
+      </div>
+
+      <div id="formError" class="error-text" style="display:none;"></div>
+
+      <button type="submit" class="btn btn-primary" id="formSubmitBtn">சேமிக்கவும்</button>
+      <button type="button" id="formDeleteBtn" class="btn btn-danger" style="display:none;" onclick="confirmDeleteCurrent()">இந்தப் பொருளை நீக்கு</button>
+    </form>
+  </section>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div id="confirmModal" class="modal-backdrop">
+  <div class="modal">
+    <h3 style="margin:0;font-size:17px;" id="confirmTitle">உறுதிப்படுத்தவும்</h3>
+    <p style="margin:0;font-size:14px;color:var(--muted);" id="confirmMsg"></p>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-secondary" onclick="closeConfirm()">ரத்து செய்</button>
+      <button class="btn btn-danger" id="confirmOkBtn">நீக்கு</button>
     </div>
+  </div>
+</div>
 
-    <!-- Full-Screen PIN Lock Overlay -->
-    <div id="lockScreenOverlay" class="hidden fixed inset-0 z-50 bg-emerald-700 text-white flex flex-col items-center justify-center p-6">
-        <div class="w-full max-w-xs space-y-5 text-center">
-            <div class="w-16 h-16 mx-auto rounded-2xl bg-white/15 flex items-center justify-center">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                </svg>
-            </div>
-            <div>
-                <h2 class="text-xl font-bold">மளிகை விலை கணிப்பான்</h2>
-                <p class="text-sm text-emerald-100 mt-1">தொடர 4 இலக்க ரகசிய எண்ணை உள்ளிடவும்</p>
-            </div>
-            <input id="unlockPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="w-full min-h-[54px] text-center tracking-[0.6em] text-2xl font-bold rounded-2xl bg-white text-slate-900 focus:outline-none" />
-            <div id="unlockPinError" class="hidden text-xs font-bold bg-red-500/90 text-white rounded-xl py-2 px-3">தவறான ரகசிய எண்</div>
-            <button id="unlockAppBtn" type="button" class="w-full min-h-[52px] rounded-2xl bg-white text-emerald-800 font-bold text-base shadow-md active:scale-95 transition-transform">
-                திற
-            </button>
-        </div>
+<!-- TOAST -->
+<div id="toast" class="toast"></div>
+
+<script>
+const DB_NAME = 'TamilGroceryDB';
+const DB_VERSION = 1;
+const GRAM_OPTIONS = [50, 100, 200, 250, 500, 750, 1000];
+const LITER_OPTIONS = [50, 100, 200, 250, 500, 750, 1000];
+
+let db = null;
+let allProducts = [];
+let currentProduct = null;
+let listFilter = 'ALL';
+let formCategory = 'GRAMS';
+let selectedOptions = [50, 100, 250, 500, 1000];
+
+// --- IndexedDB Layer ---
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = (e) => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains('products')) {
+        const store = d.createObjectStore('products', { keyPath: 'id', autoIncrement: true });
+        store.createIndex('tamil_name', 'tamil_name', { unique: false });
+        store.createIndex('category', 'category', { unique: false });
+      }
+      if (!d.objectStoreNames.contains('settings')) {
+        d.createObjectStore('settings', { keyPath: 'key' });
+      }
+    };
+    req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+    req.onerror = () => reject(new Error('தரவுத்தளத்தைத் திறக்க முடியவில்லை'));
+  });
+}
+
+function dbGetAll(storeName) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, 'readonly');
+    const req = tx.objectStore(storeName).getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function dbPut(storeName, item) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, 'readwrite');
+    const req = tx.objectStore(storeName).put(item);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function dbDelete(storeName, key) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, 'readwrite');
+    const req = tx.objectStore(storeName).delete(key);
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function dbGetSetting(key) {
+  return new Promise((resolve) => {
+    const tx = db.transaction('settings', 'readonly');
+    const req = tx.objectStore('settings').get(key);
+    req.onsuccess = () => resolve(req.result ? req.result.value : null);
+    req.onerror = () => resolve(null);
+  });
+}
+
+// --- Helpers ---
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function formatPrice(num) {
+  return '₹' + Number(num).toFixed(2);
+}
+
+function formatUnitLabel(cat, val) {
+  if (cat === 'GRAMS') return val === 1000 ? '1 கிலோ' : `${val} கிராம்`;
+  if (cat === 'LITERS') return val === 1000 ? '1 லிட்டர்' : `${val} மி.லி`;
+  return 'எண்ணிக்கை';
+}
+
+function categoryTamil(cat) {
+  if (cat === 'GRAMS') return 'கிராம் (கிலோ)';
+  if (cat === 'LITERS') return 'லிட்டர்';
+  return 'எண்ணிக்கை';
+}
+
+function unitShortTamil(cat) {
+  if (cat === 'GRAMS') return 'கிலோ';
+  if (cat === 'LITERS') return 'லிட்டர்';
+  return 'எண்ணிக்கை';
+}
+
+function normalizeText(str) {
+  return (str || '').toString().toLowerCase().trim().replace(/\s+/g, ' ');
+}
+
+// --- Navigation ---
+function goScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  window.scrollTo(0, 0);
+  if (name === 'search') renderSearchResults(document.getElementById('mainSearchInput').value);
+  if (name === 'list') renderProductList();
+}
+
+// --- Search Engine ---
+function searchProducts(query) {
+  const q = normalizeText(query);
+  if (!q) return allProducts.slice(0, 20);
+  const qNoSpace = q.replace(/\s+/g, '');
+  const scored = [];
+
+  for (const p of allProducts) {
+    const tn = normalizeText(p.tamil_name);
+    const tnNS = tn.replace(/\s+/g, '');
+    const en = normalizeText(p.english_name);
+    const aliases = (p.search_aliases || '').split(',').map(normalizeText).filter(Boolean);
+
+    let score = 0;
+    if (tn === q || tnNS === qNoSpace) score = 100;
+    else if (en === q) score = 90;
+    else if (aliases.includes(q)) score = 85;
+    else if (tn.startsWith(q) || tnNS.startsWith(qNoSpace)) score = 75;
+    else if (en.startsWith(q) || aliases.some(a => a.startsWith(q))) score = 65;
+    else if (tn.includes(q) || tnNS.includes(qNoSpace)) score = 55;
+    else if (en.includes(q) || aliases.some(a => a.includes(q))) score = 45;
+
+    if (score > 0) scored.push({ p, score });
+  }
+  scored.sort((a, b) => b.score - a.score || a.p.tamil_name.localeCompare(b.p.tamil_name));
+  return scored.map(s => s.p);
+}
+
+function renderSearchResults(query = '') {
+  const container = document.getElementById('searchResults');
+  const emptyDash = document.getElementById('emptyDashboard');
+  document.getElementById('clearSearchBtn').style.display = query ? 'flex' : 'none';
+
+  if (allProducts.length === 0) {
+    container.innerHTML = '';
+    emptyDash.style.display = 'block';
+    return;
+  }
+  emptyDash.style.display = 'none';
+
+  const matches = searchProducts(query);
+  if (matches.length === 0) {
+    container.innerHTML = `<div class="card empty-state"><div>"${query}" என்ற பொருள் கிடைக்கவில்லை.</div></div>`;
+    return;
+  }
+  container.innerHTML = matches.map(p => `
+    <div class="list-item" onclick="openCalculator(${p.id})">
+      <div>
+        <div class="item-title">${p.tamil_name}</div>
+        <div class="item-sub">${categoryTamil(p.category)}</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-weight:700;color:var(--primary-dark);">${formatPrice(p.base_price)}</div>
+        <div style="font-size:12px;color:var(--muted);">/ ${unitShortTamil(p.category)}</div>
+      </div>
     </div>
-
-    <!-- Toast Notification -->
-    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-[90vw] px-4 py-3 rounded-2xl bg-slate-900 text-white text-sm font-semibold shadow-xl text-center"></div>
-
-    <script>
-        /**
-         * =====================================================================
-         * மளிகை விலை கணிப்பான் (Tamil-First Smart Grocery Product Search & Calculator)
-         * Real IndexedDB (TamilGroceryDB v1), Intelligent Tamil Search, ta-IN Voice,
-         * 5 Mobile-First Screens, Dynamic Price Engine, Backup/Restore, PIN Lock.
-         * =====================================================================
-         */
-
-        // ==========================================
-        // 1. CONSTANTS & TAMIL LABELS
-        // ==========================================
-        const DB_NAME = 'TamilGroceryDB';
-        const DB_VERSION = 1;
-
-        const GRAM_OPTIONS = [
-            { value: 50, label: '50 கி' },
-            { value: 100, label: '100 கி' },
-            { value: 200, label: '200 கி' },
-            { value: 250, label: '250 கி' },
-            { value: 500, label: '500 கி' },
-            { value: 750, label: '750 கி' },
-            { value: 1000, label: '1 கிலோ' }
-        ];
-
-        const LITER_OPTIONS = [
-            { value: 50, label: '50 மி.லி' },
-            { value: 100, label: '100 மி.லி' },
-            { value: 200, label: '200 மி.லி' },
-            { value: 250, label: '250 மி.லி' },
-            { value: 500, label: '500 மி.லி' },
-            { value: 750, label: '750 மி.லி' },
-            { value: 1000, label: '1 லிட்டர்' }
-        ];
-
-        const CATEGORY_LABELS = {
-            GRAMS: 'கிராம்',
-            LITERS: 'லிட்டர்',
-            PIECE: 'எண்ணிக்கை'
-        };
-
-        const UNIT_LABELS = {
-            KG: 'கிலோ',
-            LITER: 'லிட்டர்',
-            PIECE: 'எண்ணிக்கை'
-        };
-
-        // Optional sample dataset (ONLY inserted when user clicks "மாதிரி பொருட்களைச் சேர்")
-        const SAMPLE_PRODUCTS = [
-            {
-                tamil_name: 'மல்லித்தூள்',
-                english_name: 'Coriander Powder',
-                search_aliases: ['மல்லி தூள்', 'மல்லி', 'malli', 'malli thool', 'dhania powder', 'coriander'],
-                category: 'GRAMS',
-                base_price: 130,
-                base_unit: 'KG',
-                available_options: [50, 100, 250, 500, 750, 1000]
-            },
-            {
-                tamil_name: 'மஞ்சள் தூள்',
-                english_name: 'Turmeric Powder',
-                search_aliases: ['மஞ்சள்தூள்', 'மஞ்சள்', 'manjal', 'manjal thool', 'turmeric'],
-                category: 'GRAMS',
-                base_price: 240,
-                base_unit: 'KG',
-                available_options: [50, 100, 250, 500, 1000]
-            },
-            {
-                tamil_name: 'சீரகம்',
-                english_name: 'Cumin Seeds',
-                search_aliases: ['சீரக', 'jeeragam', 'seeragam', 'cumin', 'jeera'],
-                category: 'GRAMS',
-                base_price: 420,
-                base_unit: 'KG',
-                available_options: [50, 100, 250, 500, 1000]
-            },
-            {
-                tamil_name: 'கடுகு',
-                english_name: 'Mustard Seeds',
-                search_aliases: ['kadugu', 'mustard'],
-                category: 'GRAMS',
-                base_price: 160,
-                base_unit: 'KG',
-                available_options: [50, 100, 250, 500, 1000]
-            },
-            {
-                tamil_name: 'மிளகாய்த்தூள்',
-                english_name: 'Chilli Powder',
-                search_aliases: ['மிளகாய் தூள்', 'மிளகாய்', 'milagai', 'milagai thool', 'chilli', 'chili powder'],
-                category: 'GRAMS',
-                base_price: 320,
-                base_unit: 'KG',
-                available_options: [50, 100, 250, 500, 750, 1000]
-            },
-            {
-                tamil_name: 'பாசிப்பருப்பு',
-                english_name: 'Moong Dal',
-                search_aliases: ['பாசி பருப்பு', 'pasi paruppu', 'pasiparuppu', 'moong dal', 'green gram'],
-                category: 'GRAMS',
-                base_price: 140,
-                base_unit: 'KG',
-                available_options: [100, 250, 500, 750, 1000]
-            },
-            {
-                tamil_name: 'சமையல் எண்ணெய்',
-                english_name: 'Cooking Oil',
-                search_aliases: ['எண்ணெய்', 'ennai', 'samayal ennai', 'oil', 'sunflower oil'],
-                category: 'LITERS',
-                base_price: 140,
-                base_unit: 'LITER',
-                available_options: [100, 200, 250, 500, 1000]
-            },
-            {
-                tamil_name: 'பால்',
-                english_name: 'Milk',
-                search_aliases: ['paal', 'pal', 'milk'],
-                category: 'LITERS',
-                base_price: 60,
-                base_unit: 'LITER',
-                available_options: [250, 500, 1000]
-            },
-            {
-                tamil_name: 'மேரி கோல்ட் பிஸ்கட்',
-                english_name: 'Marie Gold Biscuit',
-                search_aliases: ['பிஸ்கட்', 'மேரி கோல்ட்', 'marie gold', 'biscuit', 'biskat'],
-                category: 'PIECE',
-                base_price: 10,
-                base_unit: 'PIECE',
-                available_options: []
-            }
-        ];
-
-        // ==========================================
-        // 2. INDEXEDDB DATABASE MANAGER (REAL DB)
-        // ==========================================
-        const DB = {
-            instance: null,
-
-            open() {
-                return new Promise((resolve, reject) => {
-                    if (this.instance) return resolve(this.instance);
-                    if (!window.indexedDB) {
-                        return reject(new Error('இந்த உலாவியில் தரவுத்தளம் (IndexedDB) ஆதரிக்கப்படவில்லை.'));
-                    }
-
-                    const request = indexedDB.open(DB_NAME, DB_VERSION);
-
-                    request.onupgradeneeded = (event) => {
-                        const db = event.target.result;
-                        // Version 1 schema creation with safe checks
-                        if (!db.objectStoreNames.contains('products')) {
-                            const store = db.createObjectStore('products', { keyPath: 'id', autoIncrement: true });
-                            store.createIndex('tamil_name', 'tamil_name', { unique: false });
-                            store.createIndex('english_name', 'english_name', { unique: false });
-                            store.createIndex('category', 'category', { unique: false });
-                            store.createIndex('is_active', 'is_active', { unique: false });
-                        }
-                        if (!db.objectStoreNames.contains('settings')) {
-                            db.createObjectStore('settings', { keyPath: 'key' });
-                        }
-                    };
-
-                    request.onsuccess = (event) => {
-                        this.instance = event.target.result;
-                        resolve(this.instance);
-                    };
-
-                    request.onerror = () => {
-                        reject(new Error('தரவுத்தளத்தைத் திறக்க முடியவில்லை.'));
-                    };
-                });
-            },
-
-            async getAllProducts() {
-                const db = await this.open();
-                return new Promise((resolve, reject) => {
-                    const tx = db.transaction('products', 'readonly');
-                    const req = tx.objectStore('products').getAll();
-                    req.onsuccess = () => {
-                        const list = (req.result || []).filter(p => p.is_active !== false);
-                        list.sort((a, b) => a.tamil_name.localeCompare(b.tamil_name, 'ta'));
-                        resolve(list);
-                    };
-                    req.onerror = () => reject(new Error('பொருட்களைப் படிக்க முடியவில்லை.'));
-                });
-            },
-
-            async getProductById(id) {
-                const db = await this.open();
-                return new Promise((resolve, reject) => {
-                    const tx = db.transaction('products', 'readonly');
-                    const req = tx.objectStore('products').get(Number(id));
-                    req.onsuccess = () => resolve(req.result || null);
-                    req.onerror = () => reject(new Error('பொருளைப் படிக்க முடியவில்லை.'));
-                });
-            },
-
-            async addProduct(product) {
-                const existing = await this.getAllProducts();
-                const normNew = normalizeTamil(product.tamil_name);
-                if (existing.some(p => normalizeTamil(p.tamil_name) === normNew)) {
-                    throw new Error('இந்தப் பெயரில் பொருள் ஏற்கனவே உள்ளது.');
-                }
-
-                const db = await this.open();
-                const now = new Date().toISOString();
-                const record = {
-                    tamil_name: product.tamil_name.trim(),
-                    english_name: (product.english_name || '').trim(),
-                    search_aliases: Array.isArray(product.search_aliases) ? product.search_aliases : [],
-                    category: product.category,
-                    base_price: Number(product.base_price),
-                    base_unit: product.category === 'GRAMS' ? 'KG' : product.category === 'LITERS' ? 'LITER' : 'PIECE',
-                    available_options: product.category === 'PIECE' ? [] : [...product.available_options].sort((a, b) => a - b),
-                    is_active: true,
-                    created_at: now,
-                    updated_at: now
-                };
-
-                return new Promise((resolve, reject) => {
-                    const tx = db.transaction('products', 'readwrite');
-                    const req = tx.objectStore('products').add(record);
-                    req.onsuccess = () => resolve({ ...record, id: req.result });
-                    req.onerror = () => reject(new Error('பொருளைச் சேமிக்க முடியவில்லை.'));
-                });
-            },
-
-            async updateProduct(id, updates) {
-                const existingList = await this.getAllProducts();
-                const normNew = normalizeTamil(updates.tamil_name);
-                if (existingList.some(p => p.id !== Number(id) && normalizeTamil(p.tamil_name) === normNew)) {
-                    throw new Error('இந்தப் பெயரில் வேறு பொருள் ஏற்கனவே உள்ளது.');
-                }
-
-                const current = await this.getProductById(id);
-                if (!current) throw new Error('பொருள் கிடைக்கவில்லை.');
-
-                const db = await this.open();
-                const updatedRecord = {
-                    ...current,
-                    id: Number(id),
-                    tamil_name: updates.tamil_name.trim(),
-                    english_name: (updates.english_name || '').trim(),
-                    search_aliases: Array.isArray(updates.search_aliases) ? updates.search_aliases : [],
-                    category: updates.category,
-                    base_price: Number(updates.base_price),
-                    base_unit: updates.category === 'GRAMS' ? 'KG' : updates.category === 'LITERS' ? 'LITER' : 'PIECE',
-                    available_options: updates.category === 'PIECE' ? [] : [...updates.available_options].sort((a, b) => a - b),
-                    is_active: true,
-                    created_at: current.created_at || new Date().toISOString(),
-                    updated_at: new Date().toISOString()
-                };
-
-                return new Promise((resolve, reject) => {
-                    const tx = db.transaction('products', 'readwrite');
-                    const req = tx.objectStore('products').put(updatedRecord);
-                    req.onsuccess = () => resolve(updatedRecord);
-                    req.onerror = () => reject(new Error('மாற்றங்களைச் சேமிக்க முடியவில்லை.'));
-                });
-            },
-
-            async deleteProduct(id) {
-                const db = await this.open();
-                return new Promise((resolve, reject) => {
-                    const tx = db.transaction('products', 'readwrite');
-                    const req = tx.objectStore('products').delete(Number(id));
-                    req.onsuccess = () => resolve(true);
-                    req.onerror = () => reject(new Error('பொருளை நீக்க முடியவில்லை.'));
-                });
-            },
-
-            async clearAllProducts() {
-                const db = await this.open();
-                return new Promise((resolve, reject) => {
-                    const tx = db.transaction('products', 'readwrite');
-                    const req = tx.objectStore('products').clear();
-                    req.onsuccess = () => resolve(true);
-                    req.onerror = () => reject(new Error('பொருட்களை அழிக்க முடியவில்லை.'));
-                });
-            },
-
-            async getSetting(key) {
-                const db = await this.open();
-                return new Promise((resolve, reject) => {
-                    const tx = db.transaction('settings', 'readonly');
-                    const req = tx.objectStore('settings').get(key);
-                    req.onsuccess = () => resolve(req.result ? req.result.value : null);
-                    req.onerror = () => reject(new Error('அமைப்பைப் படிக்க முடியவில்லை.'));
-                });
-            },
-
-            async setSetting(key, value) {
-                const db = await this.open();
-                return new Promise((resolve, reject) => {
-                    const tx = db.transaction('settings', 'readwrite');
-                    const req = tx.objectStore('settings').put({ key, value });
-                    req.onsuccess = () => resolve(true);
-                    req.onerror = () => reject(new Error('அமைப்பைச் சேமிக்க முடியவில்லை.'));
-                });
-            },
-
-            async deleteSetting(key) {
-                const db = await this.open();
-                return new Promise((resolve, reject) => {
-                    const tx = db.transaction('settings', 'readwrite');
-                    const req = tx.objectStore('settings').delete(key);
-                    req.onsuccess = () => resolve(true);
-                    req.onerror = () => reject(new Error('அமைப்பை நீக்க முடியவில்லை.'));
-                });
-            }
-        };
-
-        // ==========================================
-        // 3. INTELLIGENT TAMIL SEARCH ENGINE
-        // ==========================================
-        function normalizeTamil(str) {
-            return (str || '')
-                .toLowerCase()
-                .normalize('NFC')
-                .replace(/[\s\-_.,/\\()]+/g, '')
-                .trim();
-        }
-
-        function normalizeEnglish(str) {
-            return (str || '')
-                .toLowerCase()
-                .replace(/[^a-z0-9\u0B80-\u0BFF]/g, '')
-                .trim();
-        }
-
-        function levenshtein(a, b) {
-            if (a === b) return 0;
-            if (!a.length) return b.length;
-            if (!b.length) return a.length;
-            const matrix = Array.from({ length: b.length + 1 }, (_, i) => [i]);
-            for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
-            for (let i = 1; i <= b.length; i++) {
-                for (let j = 1; j <= a.length; j++) {
-                    const cost = b[i - 1] === a[j - 1] ? 0 : 1;
-                    matrix[i][j] = Math.min(
-                        matrix[i - 1][j] + 1,
-                        matrix[i][j - 1] + 1,
-                        matrix[i - 1][j - 1] + cost
-                    );
-                }
-            }
-            return matrix[b.length][a.length];
-        }
-
-        /**
-         * Priority Search:
-         * 1. Exact Tamil name
-         * 2. Exact English name
-         * 3. Exact alias
-         * 4. Normalized Tamil match (ignores spaces/punctuation)
-         * 5. Tanglish / transliterated alias normalized match
-         * 6. Partial substring match
-         * 7. Fuzzy match (Levenshtein <= 2, never overriding exact matches)
-         */
-        function searchProducts(products, rawQuery) {
-            const q = (rawQuery || '').trim();
-            if (!q) return products;
-
-            const qLower = q.toLowerCase();
-            const qNormTamil = normalizeTamil(q);
-            const qNormEng = normalizeEnglish(q);
-
-            const scored = [];
-
-            for (const p of products) {
-                const tName = (p.tamil_name || '').trim();
-                const eName = (p.english_name || '').trim();
-                const aliases = Array.isArray(p.search_aliases) ? p.search_aliases : [];
-
-                const tLower = tName.toLowerCase();
-                const eLower = eName.toLowerCase();
-                const tNorm = normalizeTamil(tName);
-                const eNorm = normalizeEnglish(eName);
-
-                let rank = 999;
-
-                // 1. Exact Tamil name
-                if (tLower === qLower) {
-                    rank = 1;
-                }
-                // 2. Exact English name
-                else if (eLower && eLower === qLower) {
-                    rank = 2;
-                }
-                // 3. Exact alias
-                else if (aliases.some(a => a.trim().toLowerCase() === qLower)) {
-                    rank = 3;
-                }
-                // 4. Normalized Tamil match
-                else if (qNormTamil && tNorm === qNormTamil) {
-                    rank = 4;
-                }
-                // 5. Tanglish / normalized English or alias match
-                else if (
-                    (qNormEng && eNorm && eNorm === qNormEng) ||
-                    aliases.some(a => normalizeEnglish(a) === qNormEng && qNormEng.length > 0)
-                ) {
-                    rank = 5;
-                }
-                // 6. Partial substring match
-                else if (
-                    tLower.includes(qLower) ||
-                    (qNormTamil && tNorm.includes(qNormTamil)) ||
-                    (eLower && eLower.includes(qLower)) ||
-                    aliases.some(a => a.toLowerCase().includes(qLower) || (qNormTamil && normalizeTamil(a).includes(qNormTamil)))
-                ) {
-                    rank = 6;
-                }
-                // 7. Fuzzy match (Levenshtein <= 2 for queries length >= 3)
-                else if (qNormTamil.length >= 3) {
-                    const candidates = [tNorm, eNorm, ...aliases.map(a => normalizeEnglish(a))].filter(Boolean);
-                    const minDist = Math.min(...candidates.map(c => levenshtein(qNormTamil, c)));
-                    if (minDist <= 2) {
-                        rank = 7 + minDist * 0.1;
-                    }
-                }
-
-                if (rank < 999) {
-                    scored.push({ product: p, rank });
-                }
-            }
-
-            scored.sort((a, b) => {
-                if (a.rank !== b.rank) return a.rank - b.rank;
-                return a.product.tamil_name.localeCompare(b.product.tamil_name, 'ta');
-            });
-
-            return scored.map(s => s.product);
-        }
-
-        // ==========================================
-        // 4. APPLICATION STATE & HELPERS
-        // ==========================================
-        const State = {
-            products: [],
-            activeScreen: 'screen-search',
-            previousScreen: 'screen-search',
-            selectedProduct: null,
-            listCategoryFilter: 'ALL',
-            addCategory: 'GRAMS',
-            addSelectedOptions: [50, 100, 250, 500, 1000],
-            editCategory: 'GRAMS',
-            editSelectedOptions: [],
-            pendingRestoreData: null,
-            pinHash: null,
-            isListening: false,
-            recognition: null
-        };
-
-        let toastTimer = null;
-        let searchDebounceTimer = null;
-
-        function formatRupees(val) {
-            const num = Number(val);
-            if (!isFinite(num)) return '₹0.00';
-            return '₹' + num.toFixed(2);
-        }
-
-        function escapeHTML(str) {
-            const div = document.createElement('div');
-            div.textContent = str || '';
-            return div.innerHTML;
-        }
-
-        function showToast(msg) {
-            const el = document.getElementById('toast');
-            el.textContent = msg;
-            el.classList.remove('hidden');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
-        }
-
-        async function hashPin(pin) {
-            const data = new TextEncoder().encode('maligai_salt_' + pin);
-            const buf = await crypto.subtle.digest('SHA-256', data);
-            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-        }
-
-        function navigateTo(screenId) {
-            State.previousScreen = State.activeScreen;
-            State.activeScreen = screenId;
-            document.querySelectorAll('.screen-view').forEach(s => s.classList.remove('active'));
-            const target = document.getElementById(screenId);
-            if (target) target.classList.add('active');
-            window.scrollTo({ top: 0, behavior: 'instant' });
-        }
-
-        async function refreshProductsFromDB() {
-            try {
-                State.products = await DB.getAllProducts();
-                renderMainSearch();
-                renderProductsList();
-            } catch (err) {
-                const errBanner = document.getElementById('mainErrorBanner');
-                errBanner.textContent = err.message || 'தரவுத்தளப் பிழை ஏற்பட்டது.';
-                errBanner.classList.remove('hidden');
-            }
-        }
-
-        // ==========================================
-        // 5. SCREEN 1: MAIN SEARCH & VOICE (ta-IN)
-        // ==========================================
-        function renderMainSearch() {
-            const query = document.getElementById('mainSearchInput').value.trim();
-            const listEl = document.getElementById('mainResultsList');
-            const emptyDbEl = document.getElementById('emptyDbState');
-            const noMatchEl = document.getElementById('noSearchMatchState');
-            const metaEl = document.getElementById('searchResultsMeta');
-            const countEl = document.getElementById('searchResultsCount');
-            const clearBtn = document.getElementById('clearMainSearchBtn');
-
-            clearBtn.classList.toggle('hidden', !query);
-
-            if (State.products.length === 0) {
-                listEl.innerHTML = '';
-                metaEl.classList.add('hidden');
-                noMatchEl.classList.add('hidden');
-                emptyDbEl.classList.remove('hidden');
-                return;
-            }
-
-            emptyDbEl.classList.add('hidden');
-            const matches = searchProducts(State.products, query);
-
-            if (matches.length === 0) {
-                listEl.innerHTML = '';
-                metaEl.classList.add('hidden');
-                noMatchEl.classList.remove('hidden');
-                return;
-            }
-
-            noMatchEl.classList.add('hidden');
-            metaEl.classList.remove('hidden');
-            countEl.textContent = query
-                ? `கண்டறியப்பட்டவை: ${matches.length}`
-                : `அனைத்துப் பொருட்கள்: ${matches.length}`;
-
-            listEl.innerHTML = matches.map(p => {
-                const catLabel = CATEGORY_LABELS[p.category] || p.category;
-                const unitLabel = UNIT_LABELS[p.base_unit] || p.base_unit;
-                return `
-                    <button type="button" data-open-calc="${p.id}" class="w-full text-left bg-white rounded-2xl border border-slate-200 hover:border-emerald-500 active:scale-[0.99] p-4 flex items-center justify-between gap-3 shadow-xs transition-all">
-                        <div class="min-w-0">
-                            <p class="text-base font-bold text-slate-900 truncate">${escapeHTML(p.tamil_name)}</p>
-                            <span class="inline-block mt-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">${catLabel}</span>
-                        </div>
-                        <div class="text-right shrink-0">
-                            <p class="text-base font-bold text-emerald-700">${formatRupees(p.base_price)}</p>
-                            <p class="text-xs font-semibold text-slate-500">/ ${unitLabel}</p>
-                        </div>
-                    </button>
-                `;
-            }).join('');
-
-            listEl.querySelectorAll('[data-open-calc]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const id = Number(btn.getAttribute('data-open-calc'));
-                    openCalculatorScreen(id);
-                });
-            });
-        }
-
-        function initVoiceSearch() {
-            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            const voiceBtn = document.getElementById('voiceSearchBtn');
-            const banner = document.getElementById('voiceStatusBanner');
-            const statusText = document.getElementById('voiceStatusText');
-            const pulseDot = document.getElementById('voicePulseDot');
-            const stopBtn = document.getElementById('stopVoiceBtn');
-            const errBanner = document.getElementById('mainErrorBanner');
-
-            voiceBtn.addEventListener('click', () => {
-                errBanner.classList.add('hidden');
-                if (!SpeechRecognition) {
-                    errBanner.textContent = 'இந்த உலாவியில் தமிழ் குரல் தேடல் ஆதரிக்கப்படவில்லை. விசைப்பலகை மூலம் தேடவும்.';
-                    errBanner.classList.remove('hidden');
-                    return;
-                }
-
-                if (State.isListening && State.recognition) {
-                    State.recognition.stop();
-                    return;
-                }
-
-                try {
-                    const recognition = new SpeechRecognition();
-                    recognition.lang = 'ta-IN';
-                    recognition.interimResults = false;
-                    recognition.maxAlternatives = 1;
-                    State.recognition = recognition;
-
-                    recognition.onstart = () => {
-                        State.isListening = true;
-                        voiceBtn.classList.add('mic-listening');
-                        banner.classList.remove('hidden');
-                        pulseDot.classList.remove('hidden');
-                        stopBtn.classList.remove('hidden');
-                        statusText.textContent = 'கேட்கிறது... தமிழில் பேசுங்கள்';
-                    };
-
-                    recognition.onresult = (event) => {
-                        const transcript = (event.results[0][0].transcript || '').trim();
-                        if (transcript) {
-                            document.getElementById('mainSearchInput').value = transcript;
-                            statusText.textContent = `கேட்ட சொல்: "${transcript}"`;
-                            pulseDot.classList.add('hidden');
-                            stopBtn.classList.add('hidden');
-                            // Show matching products for manual selection (never auto-select uncertain product)
-                            renderMainSearch();
-                        }
-                    };
-
-                    recognition.onerror = (event) => {
-                        let msg = 'குரல் தேடலில் பிழை ஏற்பட்டது. மீண்டும் முயற்சிக்கவும்.';
-                        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-                            msg = 'ஒலிவாங்கி (மைக்) அனுமதி மறுக்கப்பட்டது. உலாவி அமைப்பில் அனுமதி வழங்கவும்.';
-                        } else if (event.error === 'no-speech') {
-                            msg = 'குரல் எதுவும் கேட்கவில்லை. தெளிவாகப் பேசவும்.';
-                        } else if (event.error === 'network') {
-                            msg = 'இணைய இணைப்பு இல்லை. விசைப்பலகை மூலம் தேடவும்.';
-                        }
-                        errBanner.textContent = msg;
-                        errBanner.classList.remove('hidden');
-                        banner.classList.add('hidden');
-                    };
-
-                    recognition.onend = () => {
-                        State.isListening = false;
-                        voiceBtn.classList.remove('mic-listening');
-                        pulseDot.classList.add('hidden');
-                        stopBtn.classList.add('hidden');
-                    };
-
-                    recognition.start();
-                } catch (err) {
-                    errBanner.textContent = 'குரல் தேடலைத் தொடங்க முடியவில்லை. விசைப்பலகை மூலம் தேடவும்.';
-                    errBanner.classList.remove('hidden');
-                }
-            });
-
-            stopBtn.addEventListener('click', () => {
-                if (State.recognition) State.recognition.stop();
-            });
-        }
-
-        // ==========================================
-        // 6. SCREEN 2: PRICE CALCULATOR
-        // ==========================================
-        async function openCalculatorScreen(productId) {
-            const product = await DB.getProductById(productId);
-            if (!product) {
-                showToast('பொருள் கிடைக்கவில்லை.');
-                return;
-            }
-            State.selectedProduct = product;
-
-            document.getElementById('calcProductName').textContent = product.tamil_name;
-            document.getElementById('calcCategoryBadge').textContent = CATEGORY_LABELS[product.category] || product.category;
-            document.getElementById('calcBasePriceText').textContent =
-                `${formatRupees(product.base_price)} / ${UNIT_LABELS[product.base_unit]}`;
-
-            const weightVolSec = document.getElementById('calcWeightVolumeSection');
-            const pieceSec = document.getElementById('calcPieceSection');
-
-            // Reset calculator inputs
-            document.getElementById('amountCalcInput').value = '';
-            document.getElementById('amountCalcResultBox').classList.add('hidden');
-            document.getElementById('amountCalcError').classList.add('hidden');
-            document.getElementById('clearAmountCalcBtn').classList.add('hidden');
-
-            if (product.category === 'PIECE') {
-                // Piece category: NEVER show grams, liters, or amount-to-weight calculator
-                weightVolSec.classList.add('hidden');
-                pieceSec.classList.remove('hidden');
-                document.getElementById('pieceQtyInput').value = '1';
-                updatePieceCalculation();
-            } else {
-                pieceSec.classList.add('hidden');
-                weightVolSec.classList.remove('hidden');
-
-                const isGrams = product.category === 'GRAMS';
-                document.getElementById('calcTableTitle').textContent = isGrams ? 'எடை வாரியான விலை' : 'அளவு வாரியான விலை';
-                document.getElementById('amountCalcTitle').textContent = isGrams ? 'தொகைக்கு ஏற்ப எடை கணக்கீடு' : 'தொகைக்கு ஏற்ப அளவு கணக்கீடு';
-                document.getElementById('amountCalcResultLabel').textContent = isGrams ? 'கொடுக்க வேண்டிய எடை' : 'கொடுக்க வேண்டிய அளவு';
-
-                const optionDefs = isGrams ? GRAM_OPTIONS : LITER_OPTIONS;
-                const enabledSet = new Set(product.available_options || []);
-                const enabledDefs = optionDefs.filter(opt => enabledSet.has(opt.value));
-
-                const listEl = document.getElementById('calcOptionsList');
-                if (enabledDefs.length === 0) {
-                    listEl.innerHTML = `<div class="p-4 text-center text-sm text-slate-500">தேர்வு செய்யப்பட்ட அளவுகள் இல்லை.</div>`;
-                } else {
-                    listEl.innerHTML = enabledDefs.map(opt => {
-                        const price = (product.base_price * opt.value) / 1000;
-                        return `
-                            <div class="px-4 py-3.5 flex items-center justify-between">
-                                <span class="text-sm font-bold text-slate-800">${opt.label}</span>
-                                <span class="text-base font-bold text-emerald-700">${formatRupees(price)}</span>
-                            </div>
-                        `;
-                    }).join('');
-                }
-            }
-
-            navigateTo('screen-calculator');
-        }
-
-        function updateAmountCalculation() {
-            const product = State.selectedProduct;
-            if (!product || product.category === 'PIECE') return;
-
-            const raw = document.getElementById('amountCalcInput').value.trim();
-            const errEl = document.getElementById('amountCalcError');
-            const resBox = document.getElementById('amountCalcResultBox');
-            const clearBtn = document.getElementById('clearAmountCalcBtn');
-
-            clearBtn.classList.toggle('hidden', !raw);
-
-            if (!raw) {
-                errEl.classList.add('hidden');
-                resBox.classList.add('hidden');
-                return;
-            }
-
-            const amount = Number(raw);
-            if (!isFinite(amount) || amount <= 0) {
-                resBox.classList.add('hidden');
-                errEl.textContent = 'சரியான தொகையை (0-ஐ விட அதிகமாக) உள்ளிடவும்.';
-                errEl.classList.remove('hidden');
-                return;
-            }
-
-            errEl.classList.add('hidden');
-            // Accurate internal arithmetic
-            const smallUnitValue = (amount / product.base_price) * 1000;
-            const bigUnitValue = smallUnitValue / 1000;
-
-            const isGrams = product.category === 'GRAMS';
-            const smallLabel = isGrams ? 'கி' : 'மி.லி';
-            const bigLabel = isGrams ? 'கிலோ' : 'லிட்டர்';
-
-            const formattedSmall = Number.isInteger(smallUnitValue)
-                ? smallUnitValue.toString()
-                : smallUnitValue.toFixed(2);
-
-            document.getElementById('amountCalcPrimaryResult').textContent = `${formattedSmall} ${smallLabel}`;
-            document.getElementById('amountCalcSecondaryResult').textContent = `${bigUnitValue.toFixed(3)} ${bigLabel}`;
-            resBox.classList.remove('hidden');
-        }
-
-        function updatePieceCalculation() {
-            const product = State.selectedProduct;
-            if (!product || product.category !== 'PIECE') return;
-
-            const raw = document.getElementById('pieceQtyInput').value.trim();
-            const errEl = document.getElementById('pieceQtyError');
-            const qty = Number(raw);
-
-            if (!raw || !isFinite(qty) || qty <= 0 || !Number.isInteger(qty)) {
-                errEl.textContent = 'சரியான எண்ணிக்கையை (1 அல்லது அதற்கு மேல்) உள்ளிடவும்.';
-                errEl.classList.remove('hidden');
-                document.getElementById('pieceTotalResult').textContent = '₹0.00';
-                return;
-            }
-
-            errEl.classList.add('hidden');
-            const total = product.base_price * qty;
-            document.getElementById('pieceFormulaNote').textContent = `${formatRupees(product.base_price)} × ${qty}`;
-            document.getElementById('pieceTotalResult').textContent = formatRupees(total);
-        }
-
-        // ==========================================
-        // 7. SCREEN 3: PRODUCT LIST DASHBOARD
-        // ==========================================
-        function renderProductsList() {
-            const query = document.getElementById('listSearchInput').value.trim();
-            const container = document.getElementById('productsListContainer');
-            const countLabel = document.getElementById('productsCountLabel');
-
-            let filtered = searchProducts(State.products, query);
-            if (State.listCategoryFilter !== 'ALL') {
-                filtered = filtered.filter(p => p.category === State.listCategoryFilter);
-            }
-
-            countLabel.textContent = `மொத்தப் பொருட்கள்: ${filtered.length}`;
-
-            if (filtered.length === 0) {
-                container.innerHTML = `
-                    <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-500">
-                        பொருட்கள் எதுவும் இல்லை. மேலே உள்ள (+) பொத்தானை அழுத்திச் சேர்க்கவும்.
-                    </div>
-                `;
-                return;
-            }
-
-            // Compact row with ONLY a small pencil icon for editing (no images, no extra action buttons)
-            container.innerHTML = filtered.map(p => {
-                const catLabel = CATEGORY_LABELS[p.category] || p.category;
-                const unitLabel = UNIT_LABELS[p.base_unit] || p.base_unit;
-                return `
-                    <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3.5 flex items-center justify-between gap-3 shadow-xs">
-                        <div class="min-w-0 flex-1">
-                            <p class="text-base font-bold text-slate-900 truncate">${escapeHTML(p.tamil_name)}</p>
-                            <div class="flex items-center gap-2 mt-1">
-                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${catLabel}</span>
-                                <span class="text-sm font-bold text-emerald-700">${formatRupees(p.base_price)} / ${unitLabel}</span>
-                            </div>
-                        </div>
-                        <button type="button" data-edit-id="${p.id}" class="min-w-[44px] min-h-[44px] rounded-xl text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 active:scale-95 flex items-center justify-center shrink-0 transition-all" aria-label="திருத்து">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                            </svg>
-                        </button>
-                    </div>
-                `;
-            }).join('');
-
-            container.querySelectorAll('[data-edit-id]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    openEditScreen(Number(btn.getAttribute('data-edit-id')));
-                });
-            });
-        }
-
-        // ==========================================
-        // 8. SCREEN 4: ADD PRODUCT DASHBOARD
-        // ==========================================
-        function openAddScreen() {
-            document.getElementById('addProductForm').reset();
-            document.getElementById('addFormError').classList.add('hidden');
-            State.addCategory = 'GRAMS';
-            State.addSelectedOptions = [50, 100, 250, 500, 1000];
-            renderCategoryFormUI('add');
-            navigateTo('screen-add');
-        }
-
-        function renderCategoryFormUI(mode) {
-            const isAdd = mode === 'add';
-            const cat = isAdd ? State.addCategory : State.editCategory;
-            const selectedOpts = isAdd ? State.addSelectedOptions : State.editSelectedOptions;
-
-            // Update category buttons
-            document.querySelectorAll(isAdd ? '.add-cat-btn' : '.edit-cat-btn').forEach(btn => {
-                const isSelected = btn.getAttribute('data-cat') === cat;
-                btn.className = `${isAdd ? 'add-cat-btn' : 'edit-cat-btn'} min-h-[48px] px-2 rounded-xl border-2 font-bold text-xs transition-all ` +
-                    (isSelected
-                        ? 'border-emerald-600 bg-emerald-50 text-emerald-800'
-                        : 'border-slate-200 bg-white text-slate-600');
-            });
-
-            // Dynamic Base Price label
-            const priceLabel = document.getElementById(isAdd ? 'addBasePriceLabel' : 'editBasePriceLabel');
-            priceLabel.textContent = cat === 'GRAMS'
-                ? 'கிலோ விலை (₹) *'
-                : cat === 'LITERS'
-                    ? 'லிட்டர் விலை (₹) *'
-                    : 'ஒரு எண்ணிக்கை விலை (₹) *';
-
-            // Category-dependent options wrapper (MANDATORY: hidden for PIECE)
-            const wrapper = document.getElementById(isAdd ? 'addOptionsWrapper' : 'editOptionsWrapper');
-            const optionsLabel = document.getElementById(isAdd ? 'addOptionsLabel' : 'editOptionsLabel');
-            const grid = document.getElementById(isAdd ? 'addOptionsGrid' : 'editOptionsGrid');
-
-            if (cat === 'PIECE') {
-                wrapper.classList.add('hidden');
-                grid.innerHTML = '';
-            } else {
-                wrapper.classList.remove('hidden');
-                optionsLabel.textContent = cat === 'GRAMS' ? 'கிடைக்கும் எடை அளவுகள் *' : 'கிடைக்கும் லிட்டர் அளவுகள் *';
-                const defs = cat === 'GRAMS' ? GRAM_OPTIONS : LITER_OPTIONS;
-                grid.innerHTML = defs.map(opt => {
-                    const active = selectedOpts.includes(opt.value);
-                    return `
-                        <button type="button" data-opt-val="${opt.value}" class="opt-chip min-h-[44px] rounded-xl border-2 text-xs font-bold transition-all ${
-                            active
-                                ? 'border-emerald-600 bg-emerald-600 text-white'
-                                : 'border-slate-200 bg-slate-50 text-slate-700'
-                        }">${opt.label}</button>
-                    `;
-                }).join('');
-
-                grid.querySelectorAll('.opt-chip').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        const val = Number(btn.getAttribute('data-opt-val'));
-                        const arr = isAdd ? State.addSelectedOptions : State.editSelectedOptions;
-                        const idx = arr.indexOf(val);
-                        if (idx > -1) arr.splice(idx, 1);
-                        else arr.push(val);
-                        renderCategoryFormUI(mode);
-                        if (!isAdd) updateEditLivePreview();
-                    });
-                });
-            }
-
-            if (!isAdd) updateEditLivePreview();
-        }
-
-        // ==========================================
-        // 9. SCREEN 5: EDIT PRODUCT DASHBOARD
-        // ==========================================
-        async function openEditScreen(productId) {
-            const product = await DB.getProductById(productId);
-            if (!product) {
-                showToast('பொருள் கிடைக்கவில்லை.');
-                return;
-            }
-            State.selectedProduct = product;
-            document.getElementById('editFormError').classList.add('hidden');
-            document.getElementById('editProductId').value = product.id;
-            document.getElementById('editTamilName').value = product.tamil_name;
-            document.getElementById('editEnglishName').value = product.english_name || '';
-            document.getElementById('editAliases').value = (product.search_aliases || []).join(', ');
-            document.getElementById('editBasePrice').value = product.base_price;
-
-            State.editCategory = product.category;
-            State.editSelectedOptions = [...(product.available_options || [])];
-
-            renderCategoryFormUI('edit');
-            navigateTo('screen-edit');
-        }
-
-        function updateEditLivePreview() {
-            const previewBox = document.getElementById('editLivePreview');
-            const itemsEl = document.getElementById('editLivePreviewItems');
-            const price = Number(document.getElementById('editBasePrice').value);
-
-            if (!isFinite(price) || price <= 0 || State.editCategory === 'PIECE') {
-                previewBox.classList.add('hidden');
-                return;
-            }
-
-            const defs = State.editCategory === 'GRAMS' ? GRAM_OPTIONS : LITER_OPTIONS;
-            const enabled = defs.filter(d => State.editSelectedOptions.includes(d.value)).slice(0, 4);
-            if (enabled.length === 0) {
-                previewBox.classList.add('hidden');
-                return;
-            }
-
-            itemsEl.innerHTML = enabled.map(d => {
-                const calc = (price * d.value) / 1000;
-                return `<span class="px-2 py-1 rounded-lg bg-white border border-emerald-200">${d.label}: ${formatRupees(calc)}</span>`;
-            }).join('');
-            previewBox.classList.remove('hidden');
-        }
-
-        // ==========================================
-        // 10. BACKUP / RESTORE & PIN LOCK
-        // ==========================================
-        async function exportBackupJSON() {
-            try {
-                const all = await DB.getAllProducts();
-                const payload = {
-                    app: 'TamilGroceryDB',
-                    version: DB_VERSION,
-                    exported_at: new Date().toISOString(),
-                    products: all
-                };
-                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `maligai-backup-${new Date().toISOString().slice(0, 10)}.json`;
-                a.click();
-                URL.revokeObjectURL(url);
-                showToast('காப்புக் கோப்பு பதிவிறக்கப்பட்டது.');
-            } catch (err) {
-                showToast('காப்புக் கோப்பை உருவாக்க முடியவில்லை.');
-            }
-        }
-
-        async function executeRestore(mode) {
-            const items = State.pendingRestoreData;
-            if (!Array.isArray(items) || items.length === 0) return;
-
-            try {
-                if (mode === 'replace') {
-                    await DB.clearAllProducts();
-                }
-                let addedCount = 0;
-                for (const item of items) {
-                    if (!item.tamil_name || !item.category || !item.base_price) continue;
-                    try {
-                        await DB.addProduct(item);
-                        addedCount++;
-                    } catch (_) {
-                        // Skip duplicates during merge
-                    }
-                }
-                State.pendingRestoreData = null;
-                document.getElementById('restoreConfirmPanel').classList.add('hidden');
-                document.getElementById('backupModal').classList.add('hidden');
-                await refreshProductsFromDB();
-                showToast(`${addedCount} பொருட்கள் மீட்டெடுக்கப்பட்டன.`);
-            } catch (err) {
-                showToast('மீட்டெடுப்பதில் பிழை ஏற்பட்டது.');
-            }
-        }
-
-        async function initPinLock() {
-            try {
-                State.pinHash = await DB.getSetting('pin_hash');
-                updateLockIconUI();
-                if (State.pinHash) {
-                    document.getElementById('lockScreenOverlay').classList.remove('hidden');
-                }
-            } catch (_) {}
-        }
-
-        function updateLockIconUI() {
-            const setSec = document.getElementById('setPinSection');
-            const manageSec = document.getElementById('managePinSection');
-            if (State.pinHash) {
-                setSec.classList.add('hidden');
-                manageSec.classList.remove('hidden');
-            } else {
-                setSec.classList.remove('hidden');
-                manageSec.classList.add('hidden');
-            }
-        }
-
-        // ==========================================
-        // 11. EVENT LISTENERS & BOOTSTRAP
-        // ==========================================
-        function bindEvents() {
-            // Navigation
-            document.getElementById('goToProductsBtn').addEventListener('click', () => {
-                renderProductsList();
-                navigateTo('screen-products');
-            });
-            document.getElementById('productsBackBtn').addEventListener('click', () => navigateTo('screen-search'));
-            document.getElementById('calcBackBtn').addEventListener('click', () => navigateTo('screen-search'));
-            document.getElementById('calcEditBtn').addEventListener('click', () => {
-                if (State.selectedProduct) openEditScreen(State.selectedProduct.id);
-            });
-            document.getElementById('addProductPlusBtn').addEventListener('click', openAddScreen);
-            document.getElementById('emptyAddProductBtn').addEventListener('click', openAddScreen);
-            document.getElementById('noMatchAddBtn').addEventListener('click', openAddScreen);
-            document.getElementById('addBackBtn').addEventListener('click', () => navigateTo('screen-products'));
-            document.getElementById('editBackBtn').addEventListener('click', () => navigateTo('screen-products'));
-
-            // Import Sample Tamil Grocery Products into IndexedDB
-            document.getElementById('importSampleProductsBtn').addEventListener('click', async () => {
-                let count = 0;
-                for (const p of SAMPLE_PRODUCTS) {
-                    try {
-                        await DB.addProduct(p);
-                        count++;
-                    } catch (_) {}
-                }
-                await refreshProductsFromDB();
-                showToast(`${count} மாதிரி பொருட்கள் சேர்க்கப்பட்டன.`);
-            });
-
-            // Screen 1 Search (Debounced 150ms)
-            document.getElementById('mainSearchInput').addEventListener('input', () => {
-                clearTimeout(searchDebounceTimer);
-                searchDebounceTimer = setTimeout(renderMainSearch, 150);
-            });
-            document.getElementById('clearMainSearchBtn').addEventListener('click', () => {
-                document.getElementById('mainSearchInput').value = '';
-                document.getElementById('voiceStatusBanner').classList.add('hidden');
-                renderMainSearch();
-                document.getElementById('mainSearchInput').focus();
-            });
-
-            // Screen 2 Calculators
-            document.getElementById('amountCalcInput').addEventListener('input', updateAmountCalculation);
-            document.getElementById('clearAmountCalcBtn').addEventListener('click', () => {
-                document.getElementById('amountCalcInput').value = '';
-                updateAmountCalculation();
-                document.getElementById('amountCalcInput').focus();
-            });
-            document.getElementById('pieceQtyInput').addEventListener('input', updatePieceCalculation);
-            document.getElementById('pieceIncBtn').addEventListener('click', () => {
-                const inp = document.getElementById('pieceQtyInput');
-                inp.value = Math.max(1, (parseInt(inp.value, 10) || 0) + 1);
-                updatePieceCalculation();
-            });
-            document.getElementById('pieceDecBtn').addEventListener('click', () => {
-                const inp = document.getElementById('pieceQtyInput');
-                inp.value = Math.max(1, (parseInt(inp.value, 10) || 2) - 1);
-                updatePieceCalculation();
-            });
-
-            // Screen 3 Search & Category Filter
-            document.getElementById('listSearchInput').addEventListener('input', renderProductsList);
-            document.querySelectorAll('.filter-chip').forEach(chip => {
-                chip.addEventListener('click', () => {
-                    State.listCategoryFilter = chip.getAttribute('data-filter');
-                    document.querySelectorAll('.filter-chip').forEach(c => {
-                        const active = c.getAttribute('data-filter') === State.listCategoryFilter;
-                        c.className = 'filter-chip min-h-[38px] px-3.5 rounded-xl text-xs font-bold whitespace-nowrap ' +
-                            (active ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700');
-                    });
-                    renderProductsList();
-                });
-            });
-
-            // Screen 4 Category Buttons & Form Submit
-            document.querySelectorAll('.add-cat-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    State.addCategory = btn.getAttribute('data-cat');
-                    State.addSelectedOptions = State.addCategory === 'GRAMS'
-                        ? [50, 100, 250, 500, 1000]
-                        : State.addCategory === 'LITERS'
-                            ? [100, 250, 500, 1000]
-                            : [];
-                    renderCategoryFormUI('add');
-                });
-            });
-
-            document.getElementById('addProductForm').addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const errEl = document.getElementById('addFormError');
-                errEl.classList.add('hidden');
-
-                const tamil_name = document.getElementById('addTamilName').value.trim();
-                const english_name = document.getElementById('addEnglishName').value.trim();
-                const aliasesRaw = document.getElementById('addAliases').value;
-                const search_aliases = aliasesRaw.split(',').map(s => s.trim()).filter(Boolean);
-                const base_price = Number(document.getElementById('addBasePrice').value);
-
-                if (!tamil_name) {
-                    errEl.textContent = 'தமிழ் பொருள் பெயரைக் கட்டாயம் உள்ளிடவும்.';
-                    errEl.classList.remove('hidden');
-                    return;
-                }
-                if (!isFinite(base_price) || base_price <= 0) {
-                    errEl.textContent = 'சரியான அடிப்படை விலையை உள்ளிடவும்.';
-                    errEl.classList.remove('hidden');
-                    return;
-                }
-                if (State.addCategory !== 'PIECE' && State.addSelectedOptions.length === 0) {
-                    errEl.textContent = 'குறைந்தது ஒரு அளவையாவது தேர்வு செய்யவும்.';
-                    errEl.classList.remove('hidden');
-                    return;
-                }
-
-                try {
-                    await DB.addProduct({
-                        tamil_name,
-                        english_name,
-                        search_aliases,
-                        category: State.addCategory,
-                        base_price,
-                        available_options: State.addSelectedOptions
-                    });
-                    await refreshProductsFromDB();
-                    showToast('புதிய பொருள் வெற்றிகரமாகச் சேமிக்கப்பட்டது.');
-                    navigateTo('screen-products');
-                } catch (err) {
-                    errEl.textContent = err.message || 'சேமிப்பதில் பிழை ஏற்பட்டது.';
-                    errEl.classList.remove('hidden');
-                }
-            });
-
-            // Screen 5 Category Buttons, Live Preview & Form Submit
-            document.querySelectorAll('.edit-cat-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    State.editCategory = btn.getAttribute('data-cat');
-                    State.editSelectedOptions = State.editCategory === 'GRAMS'
-                        ? [50, 100, 250, 500, 1000]
-                        : State.editCategory === 'LITERS'
-                            ? [100, 250, 500, 1000]
-                            : [];
-                    renderCategoryFormUI('edit');
-                });
-            });
-            document.getElementById('editBasePrice').addEventListener('input', updateEditLivePreview);
-
-            document.getElementById('editProductForm').addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const errEl = document.getElementById('editFormError');
-                errEl.classList.add('hidden');
-
-                const id = Number(document.getElementById('editProductId').value);
-                const tamil_name = document.getElementById('editTamilName').value.trim();
-                const english_name = document.getElementById('editEnglishName').value.trim();
-                const aliasesRaw = document.getElementById('editAliases').value;
-                const search_aliases = aliasesRaw.split(',').map(s => s.trim()).filter(Boolean);
-                const base_price = Number(document.getElementById('editBasePrice').value);
-
-                if (!tamil_name) {
-                    errEl.textContent = 'தமிழ் பொருள் பெயரைக் கட்டாயம் உள்ளிடவும்.';
-                    errEl.classList.remove('hidden');
-                    return;
-                }
-                if (!isFinite(base_price) || base_price <= 0) {
-                    errEl.textContent = 'சரியான அடிப்படை விலையை உள்ளிடவும்.';
-                    errEl.classList.remove('hidden');
-                    return;
-                }
-                if (State.editCategory !== 'PIECE' && State.editSelectedOptions.length === 0) {
-                    errEl.textContent = 'குறைந்தது ஒரு அளவையாவது தேர்வு செய்யவும்.';
-                    errEl.classList.remove('hidden');
-                    return;
-                }
-
-                try {
-                    await DB.updateProduct(id, {
-                        tamil_name,
-                        english_name,
-                        search_aliases,
-                        category: State.editCategory,
-                        base_price,
-                        available_options: State.editSelectedOptions
-                    });
-                    await refreshProductsFromDB();
-                    showToast('மாற்றங்கள் சேமிக்கப்பட்டன.');
-                    navigateTo('screen-products');
-                } catch (err) {
-                    errEl.textContent = err.message || 'மாற்றங்களைச் சேமிக்க முடியவில்லை.';
-                    errEl.classList.remove('hidden');
-                }
-            });
-
-            // Delete Modal
-            document.getElementById('openDeleteModalBtn').addEventListener('click', () => {
-                if (!State.selectedProduct) return;
-                document.getElementById('deleteConfirmMessage').textContent =
-                    `"${State.selectedProduct.tamil_name}" என்ற பொருளை நிரந்தரமாக நீக்க வேண்டுமா?`;
-                document.getElementById('deleteConfirmModal').classList.remove('hidden');
-            });
-            document.getElementById('cancelDeleteBtn').addEventListener('click', () => {
-                document.getElementById('deleteConfirmModal').classList.add('hidden');
-            });
-            document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
-                if (!State.selectedProduct) return;
-                try {
-                    await DB.deleteProduct(State.selectedProduct.id);
-                    document.getElementById('deleteConfirmModal').classList.add('hidden');
-                    await refreshProductsFromDB();
-                    showToast('பொருள் நீக்கப்பட்டது.');
-                    navigateTo('screen-products');
-                } catch (err) {
-                    showToast(err.message || 'நீக்க முடியவில்லை.');
-                }
-            });
-
-            // Backup & Restore Modal
-            document.getElementById('openBackupModalBtn').addEventListener('click', () => {
-                document.getElementById('restoreConfirmPanel').classList.add('hidden');
-                document.getElementById('backupModal').classList.remove('hidden');
-            });
-            document.getElementById('closeBackupModalBtn').addEventListener('click', () => {
-                document.getElementById('backupModal').classList.add('hidden');
-            });
-            document.getElementById('exportBackupBtn').addEventListener('click', exportBackupJSON);
-            document.getElementById('importBackupInput').addEventListener('change', (e) => {
-                const file = e.target.files[0];
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onload = () => {
-                    try {
-                        const parsed = JSON.parse(reader.result);
-                        const list = Array.isArray(parsed) ? parsed : parsed.products;
-                        if (!Array.isArray(list) || list.length === 0) {
-                            showToast('சரியான காப்புக் கோப்பு இல்லை.');
-                            return;
-                        }
-                        State.pendingRestoreData = list;
-                        document.getElementById('restoreSummaryText').textContent =
-                            `${list.length} பொருட்கள் கண்டறியப்பட்டன. எவ்வாறு மீட்டெடுக்க வேண்டும்?`;
-                        document.getElementById('restoreConfirmPanel').classList.remove('hidden');
-                    } catch (_) {
-                        showToast('கோப்பைப் படிக்க முடியவில்லை.');
-                    }
-                    e.target.value = '';
-                };
-                reader.readAsText(file);
-            });
-            document.getElementById('restoreMergeBtn').addEventListener('click', () => executeRestore('merge'));
-            document.getElementById('restoreReplaceBtn').addEventListener('click', () => executeRestore('replace'));
-
-            // PIN Lock Modal & Unlock
-            document.getElementById('pinSettingsBtn').addEventListener('click', () => {
-                document.getElementById('pinModalError').classList.add('hidden');
-                document.getElementById('newPinInput').value = '';
-                updateLockIconUI();
-                document.getElementById('pinModal').classList.remove('hidden');
-            });
-            document.getElementById('closePinModalBtn').addEventListener('click', () => {
-                document.getElementById('pinModal').classList.add('hidden');
-            });
-            document.getElementById('savePinBtn').addEventListener('click', async () => {
-                const pin = document.getElementById('newPinInput').value.trim();
-                const errEl = document.getElementById('pinModalError');
-                if (!/^\d{4}$/.test(pin)) {
-                    errEl.textContent = 'சரியாக 4 இலக்க எண்களை மட்டும் உள்ளிடவும்.';
-                    errEl.classList.remove('hidden');
-                    return;
-                }
-                const hashed = await hashPin(pin);
-                await DB.setSetting('pin_hash', hashed);
-                State.pinHash = hashed;
-                updateLockIconUI();
-                document.getElementById('pinModal').classList.add('hidden');
-                showToast('ரகசியப் பூட்டு அமைக்கப்பட்டது.');
-            });
-            document.getElementById('lockNowBtn').addEventListener('click', () => {
-                document.getElementById('pinModal').classList.add('hidden');
-                document.getElementById('unlockPinInput').value = '';
-                document.getElementById('unlockPinError').classList.add('hidden');
-                document.getElementById('lockScreenOverlay').classList.remove('hidden');
-            });
-            document.getElementById('removePinBtn').addEventListener('click', async () => {
-                await DB.deleteSetting('pin_hash');
-                State.pinHash = null;
-                updateLockIconUI();
-                document.getElementById('pinModal').classList.add('hidden');
-                showToast('ரகசியப் பூட்டு நீக்கப்பட்டது.');
-            });
-            document.getElementById('unlockAppBtn').addEventListener('click', async () => {
-                const pin = document.getElementById('unlockPinInput').value.trim();
-                const errEl = document.getElementById('unlockPinError');
-                const hashed = await hashPin(pin);
-                if (hashed === State.pinHash) {
-                    errEl.classList.add('hidden');
-                    document.getElementById('lockScreenOverlay').classList.add('hidden');
-                } else {
-                    errEl.classList.remove('hidden');
-                    document.getElementById('unlockPinInput').value = '';
-                }
-            });
-        }
-
-        // Bootstrap
-        window.addEventListener('DOMContentLoaded', async () => {
-            bindEvents();
-            initVoiceSearch();
-            await initPinLock();
-            await refreshProductsFromDB();
-        });
-    </script>
+  `).join('');
+}
+
+function clearMainSearch() {
+  const inp = document.getElementById('mainSearchInput');
+  inp.value = '';
+  document.getElementById('voiceStatus').style.display = 'none';
+  renderSearchResults('');
+  inp.focus();
+}
+
+// --- Tamil Voice Search (ta-IN) ---
+function startVoiceSearch() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const statusEl = document.getElementById('voiceStatus');
+  const btn = document.getElementById('voiceBtn');
+
+  if (!SpeechRecognition) {
+    showToast('இந்த உலாவியில் குரல் தேடல் ஆதரவு இல்லை. தட்டச்சு செய்து தேடவும்.');
+    return;
+  }
+
+  try {
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'ta-IN';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    btn.classList.add('listening');
+    statusEl.style.display = 'block';
+    statusEl.textContent = '🎤 தமிழ்ல பொருளின் பெயரைச் சொல்லுங்கள்...';
+
+    recognition.onresult = (event) => {
+      const spoken = event.results[0][0].transcript;
+      document.getElementById('mainSearchInput').value = spoken;
+      statusEl.textContent = `கேட்ட வார்த்தை: "${spoken}"`;
+      renderSearchResults(spoken);
+    };
+    recognition.onerror = (e) => {
+      if (e.error === 'not-allowed') statusEl.textContent = 'மைக்ரோஃபோன் அனுமதி மறுக்கப்பட்டது. அமைப்புகளில் அனுமதிக்கவும்.';
+      else statusEl.textContent = 'குரலைப் புரிந்துகொள்ள முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+    };
+    recognition.onend = () => btn.classList.remove('listening');
+    recognition.start();
+  } catch (err) {
+    btn.classList.remove('listening');
+    showToast('குரல் தேடலைத் தொடங்க முடியவில்லை.');
+  }
+}
+
+// --- SCREEN 2: CALCULATOR ---
+function openCalculator(id) {
+  currentProduct = allProducts.find(p => p.id === id);
+  if (!currentProduct) return;
+
+  document.getElementById('calcHeaderTitle').textContent = currentProduct.tamil_name;
+  document.getElementById('calcProductName').textContent = currentProduct.tamil_name;
+  document.getElementById('calcProductCategory').textContent = categoryTamil(currentProduct.category);
+  document.getElementById('calcBasePrice').textContent = `${formatPrice(currentProduct.base_price)} / ${unitShortTamil(currentProduct.category)}`;
+
+  resetCalcA();
+  resetCalcB();
+  resetPieceCalc();
+
+  const isPiece = currentProduct.category === 'PIECE';
+  const isLiters = currentProduct.category === 'LITERS';
+
+  document.getElementById('calcTableCard').style.display = isPiece ? 'none' : 'block';
+  document.getElementById('calcAmountBox').style.display = isPiece ? 'none' : 'block';
+  document.getElementById('calcWeightBox').style.display = isPiece ? 'none' : 'block';
+  document.getElementById('calcPieceBox').style.display = isPiece ? 'block' : 'none';
+
+  if (!isPiece) {
+    document.getElementById('calcTableHeading').textContent = isLiters ? 'அளவு வாரியான விலை' : 'எடை வாரியான விலை';
+    document.getElementById('calcColUnit').textContent = isLiters ? 'அளவு' : 'எடை';
+    const opts = (currentProduct.available_options || []).slice().sort((a, b) => a - b);
+    document.getElementById('calcTableBody').innerHTML = opts.map(opt => {
+      const price = (currentProduct.base_price * opt) / 1000;
+      return `<tr><td>${formatUnitLabel(currentProduct.category, opt)}</td><td>${formatPrice(price)}</td></tr>`;
+    }).join('');
+
+    // Labels for Calculator A & B
+    document.getElementById('calcATitle').textContent = isLiters ? '💰 தொகைக்கு ஏற்ப அளவு கணக்கீடு' : '💰 தொகைக்கு ஏற்ப எடை கணக்கீடு';
+    document.getElementById('calcAResultLabel').textContent = isLiters ? 'கொடுக்க வேண்டிய அளவு' : 'கொடுக்க வேண்டிய எடை';
+
+    document.getElementById('calcBTitle').textContent = isLiters ? '🧪 அளவுக்கு ஏற்ப விலை கணக்கீடு' : '⚖️ எடைக்கு ஏற்ப விலை கணக்கீடு';
+    document.getElementById('calcBInputLabel').textContent = isLiters ? 'எத்தனை மில்லி லிட்டர் கொடுக்க வேண்டும்?' : 'எத்தனை கிராம் கொடுக்க வேண்டும்?';
+    document.getElementById('weightInput').placeholder = isLiters ? 'எ.கா: 250 (மி.லி)' : 'எ.கா: 250 (கிராம்)';
+  } else {
+    updatePieceCalc();
+  }
+
+  goScreen('calc');
+}
+
+// Calculator A: Amount -> Weight / Volume
+function updateCalcA() {
+  const raw = document.getElementById('amountInput').value;
+  const errEl = document.getElementById('calcAError');
+  const resEl = document.getElementById('calcAResult');
+  errEl.style.display = 'none';
+  if (raw === '') { resEl.style.display = 'none'; return; }
+
+  const amt = parseFloat(raw);
+  if (isNaN(amt) || amt <= 0) {
+    resEl.style.display = 'none';
+    errEl.textContent = 'சரியான நேர்மறைத் தொகையை உள்ளிடவும்.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  const units = (amt / currentProduct.base_price) * 1000;
+  const isLiters = currentProduct.category === 'LITERS';
+  document.getElementById('calcAResultVal').textContent = isLiters
+    ? `${units.toFixed(2)} மி.லி`
+    : `${units.toFixed(2)} கிராம்`;
+  document.getElementById('calcAResultSub').textContent = isLiters
+    ? `(${(units / 1000).toFixed(3)} லிட்டர்)`
+    : `(${(units / 1000).toFixed(3)} கிலோ)`;
+  resEl.style.display = 'flex';
+}
+
+function resetCalcA() {
+  document.getElementById('amountInput').value = '';
+  document.getElementById('calcAError').style.display = 'none';
+  document.getElementById('calcAResult').style.display = 'none';
+}
+
+// Calculator B: Weight / Volume -> Price
+function updateCalcB() {
+  const raw = document.getElementById('weightInput').value;
+  const errEl = document.getElementById('calcBError');
+  const resEl = document.getElementById('calcBResult');
+  errEl.style.display = 'none';
+  if (raw === '') { resEl.style.display = 'none'; return; }
+
+  const weight = parseFloat(raw);
+  if (isNaN(weight) || weight <= 0) {
+    resEl.style.display = 'none';
+    errEl.textContent = 'சரியான நேர்மறை அளவை உள்ளிடவும்.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  const price = (currentProduct.base_price * weight) / 1000;
+  const isLiters = currentProduct.category === 'LITERS';
+  document.getElementById('calcBResultVal').textContent = formatPrice(price);
+  document.getElementById('calcBResultSub').textContent = isLiters
+    ? `${weight} மி.லி × ${formatPrice(currentProduct.base_price)} / லிட்டர்`
+    : `${weight} கிராம் × ${formatPrice(currentProduct.base_price)} / கிலோ`;
+  resEl.style.display = 'flex';
+}
+
+function resetCalcB() {
+  document.getElementById('weightInput').value = '';
+  document.getElementById('calcBError').style.display = 'none';
+  document.getElementById('calcBResult').style.display = 'none';
+}
+
+// Piece Calculator
+function stepPiece(delta) {
+  const inp = document.getElementById('pieceQtyInput');
+  const next = Math.max(1, (parseInt(inp.value, 10) || 1) + delta);
+  inp.value = next;
+  updatePieceCalc();
+}
+
+function updatePieceCalc() {
+  if (!currentProduct || currentProduct.category !== 'PIECE') return;
+  const qty = parseInt(document.getElementById('pieceQtyInput').value, 10);
+  const errEl = document.getElementById('pieceError');
+  if (isNaN(qty) || qty <= 0) {
+    errEl.textContent = 'குறைந்தது 1 எண்ணிக்கை உள்ளிடவும்.';
+    errEl.style.display = 'block';
+    document.getElementById('pieceTotalVal').textContent = '₹0.00';
+    return;
+  }
+  errEl.style.display = 'none';
+  document.getElementById('pieceTotalVal').textContent = formatPrice(currentProduct.base_price * qty);
+}
+
+function resetPieceCalc() {
+  document.getElementById('pieceQtyInput').value = 1;
+  document.getElementById('pieceError').style.display = 'none';
+  updatePieceCalc();
+}
+
+// --- SCREEN 3: PRODUCT LIST ---
+function setListFilter(cat, el) {
+  listFilter = cat;
+  document.querySelectorAll('#categoryFilters .chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  renderProductList();
+}
+
+function renderProductList() {
+  const q = document.getElementById('listSearchInput').value;
+  let items = q ? searchProducts(q) : allProducts.slice();
+  if (listFilter !== 'ALL') items = items.filter(p => p.category === listFilter);
+
+  const container = document.getElementById('productListContainer');
+  if (items.length === 0) {
+    container.innerHTML = `<div class="card empty-state">பொருட்கள் எதுவும் இல்லை.</div>`;
+    return;
+  }
+  container.innerHTML = items.map(p => `
+    <div class="list-item" onclick="openCalculator(${p.id})">
+      <div style="flex:1;min-width:0;">
+        <div class="item-title">${p.tamil_name}</div>
+        <div class="item-sub">${formatPrice(p.base_price)} / ${unitShortTamil(p.category)} • ${categoryTamil(p.category)}</div>
+      </div>
+      <button class="edit-pencil" onclick="event.stopPropagation(); openEditScreen(${p.id})" title="திருத்து">✏️</button>
+    </div>
+  `).join('');
+}
+
+// --- SCREEN 4 & 5: ADD / EDIT FORM ---
+function openAddScreen() {
+  document.getElementById('formHeaderTitle').textContent = 'புதிய பொருள் சேர்';
+  document.getElementById('formProductId').value = '';
+  document.getElementById('formTamilName').value = '';
+  document.getElementById('formEnglishName').value = '';
+  document.getElementById('formAliases').value = '';
+  document.getElementById('formBasePrice').value = '';
+  document.getElementById('formError').style.display = 'none';
+  document.getElementById('formSubmitBtn').textContent = 'சேமிக்கவும்';
+  document.getElementById('formDeleteBtn').style.display = 'none';
+  selectedOptions = [50, 100, 250, 500, 1000];
+  selectFormCategory('GRAMS');
+  goScreen('form');
+}
+
+function openEditScreen(id) {
+  const p = allProducts.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('formHeaderTitle').textContent = 'பொருள் திருத்து';
+  document.getElementById('formProductId').value = p.id;
+  document.getElementById('formTamilName').value = p.tamil_name;
+  document.getElementById('formEnglishName').value = p.english_name || '';
+  document.getElementById('formAliases').value = p.search_aliases || '';
+  document.getElementById('formBasePrice').value = p.base_price;
+  document.getElementById('formError').style.display = 'none';
+  document.getElementById('formSubmitBtn').textContent = 'மாற்றங்களைச் சேமி';
+  document.getElementById('formDeleteBtn').style.display = 'flex';
+  selectedOptions = (p.available_options || []).slice();
+  selectFormCategory(p.category, true);
+  goScreen('form');
+}
+
+function selectFormCategory(cat, keepOptions = false) {
+  formCategory = cat;
+  document.querySelectorAll('#formCategoryChips .chip').forEach(c => {
+    c.classList.toggle('selected', c.dataset.val === cat);
+  });
+
+  const wrapper = document.getElementById('formOptionsWrapper');
+  const priceLabel = document.getElementById('formPriceLabel');
+
+  if (cat === 'PIECE') {
+    wrapper.style.display = 'none';
+    priceLabel.textContent = 'அடிப்படை விலை (₹ / எண்ணிக்கை) *';
+    return;
+  }
+
+  wrapper.style.display = 'block';
+  const opts = cat === 'GRAMS' ? GRAM_OPTIONS : LITER_OPTIONS;
+  if (!keepOptions || selectedOptions.length === 0) selectedOptions = [50, 100, 250, 500, 1000];
+  priceLabel.textContent = cat === 'GRAMS' ? 'அடிப்படை விலை (₹ / கிலோ) *' : 'அடிப்படை விலை (₹ / லிட்டர்) *';
+  document.getElementById('formOptionsLabel').textContent = cat === 'GRAMS' ? 'கிடைக்கும் எடை அளவுகள் *' : 'கிடைக்கும் லிட்டர் அளவுகள் *';
+
+  document.getElementById('formOptionChips').innerHTML = opts.map(v => `
+    <button type="button" class="chip ${selectedOptions.includes(v) ? 'selected' : ''}" onclick="toggleOption(${v}, this)">
+      ${formatUnitLabel(cat, v)}
+    </button>
+  `).join('');
+}
+
+function toggleOption(val, btn) {
+  if (selectedOptions.includes(val)) {
+    selectedOptions = selectedOptions.filter(x => x !== val);
+    btn.classList.remove('selected');
+  } else {
+    selectedOptions.push(val);
+    btn.classList.add('selected');
+  }
+}
+
+async function saveProductForm(e) {
+  e.preventDefault();
+  const idVal = document.getElementById('formProductId').value;
+  const tamil_name = document.getElementById('formTamilName').value.trim();
+  const english_name = document.getElementById('formEnglishName').value.trim();
+  const search_aliases = document.getElementById('formAliases').value.trim();
+  const base_price = parseFloat(document.getElementById('formBasePrice').value);
+  const errEl = document.getElementById('formError');
+  errEl.style.display = 'none';
+
+  if (!tamil_name) { errEl.textContent = 'தமிழ் பொருள் பெயர் அவசியம்.'; errEl.style.display = 'block'; return; }
+  if (isNaN(base_price) || base_price <= 0) { errEl.textContent = 'சரியான விலையை உள்ளிடவும்.'; errEl.style.display = 'block'; return; }
+  if (formCategory !== 'PIECE' && selectedOptions.length === 0) {
+    errEl.textContent = 'குறைந்தது ஒரு அளவையாவது தேர்ந்தெடுக்கவும்.'; errEl.style.display = 'block'; return;
+  }
+
+  const dup = allProducts.find(p => normalizeText(p.tamil_name) === normalizeText(tamil_name) && String(p.id) !== String(idVal));
+  if (dup) { errEl.textContent = 'இந்தப் பொருள் ஏற்கனவே பட்டியலில் உள்ளது.'; errEl.style.display = 'block'; return; }
+
+  const now = new Date().toISOString();
+  const record = {
+    tamil_name, english_name, search_aliases,
+    category: formCategory,
+    base_price,
+    base_unit: formCategory === 'GRAMS' ? 'KG' : formCategory === 'LITERS' ? 'LITER' : 'PIECE',
+    available_options: formCategory === 'PIECE' ? [] : selectedOptions.slice().sort((a, b) => a - b),
+    is_active: true,
+    updated_at: now
+  };
+  if (idVal) {
+    record.id = Number(idVal);
+    const old = allProducts.find(p => p.id === record.id);
+    record.created_at = old ? old.created_at : now;
+  } else {
+    record.created_at = now;
+  }
+
+  await dbPut('products', record);
+  await loadProducts();
+  showToast(idVal ? 'பொருள் புதுப்பிக்கப்பட்டது' : 'புதிய பொருள் சேர்க்கப்பட்டது');
+  goScreen('list');
+}
+
+function confirmDeleteCurrent() {
+  const id = Number(document.getElementById('formProductId').value);
+  const p = allProducts.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('confirmTitle').textContent = 'பொருளை நீக்கவா?';
+  document.getElementById('confirmMsg').textContent = `"${p.tamil_name}" நிரந்தரமாக நீக்கப்படும்.`;
+  document.getElementById('confirmOkBtn').onclick = async () => {
+    await dbDelete('products', id);
+    await loadProducts();
+    closeConfirm();
+    showToast('பொருள் நீக்கப்பட்டது');
+    goScreen('list');
+  };
+  document.getElementById('confirmModal').classList.add('open');
+}
+
+function closeConfirm() { document.getElementById('confirmModal').classList.remove('open'); }
+
+// --- Backup & Restore ---
+function exportBackup() {
+  const blob = new Blob([JSON.stringify({ version: 1, exported_at: new Date().toISOString(), products: allProducts }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `maligai-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  showToast('காப்புப்பிரதி பதிவிறக்கம் செய்யப்பட்டது');
+}
+
+async function importBackup(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    const list = Array.isArray(data.products) ? data.products : [];
+    for (const item of list) {
+      const copy = { ...item };
+      delete copy.id;
+      const exists = allProducts.find(p => normalizeText(p.tamil_name) === normalizeText(copy.tamil_name));
+      if (!exists) await dbPut('products', copy);
+    }
+    await loadProducts();
+    renderProductList();
+    showToast('தரவுகள் வெற்றிகரமாக மீட்டெடுக்கப்பட்டன');
+  } catch {
+    showToast('தவறான காப்புப்பிரதி கோப்பு');
+  }
+  e.target.value = '';
+}
+
+// --- PIN Protection ---
+async function checkPinOnStart() {
+  const savedPin = await dbGetSetting('app_pin');
+  if (savedPin) document.getElementById('pinOverlay').classList.add('open');
+}
+
+async function verifyPin() {
+  const savedPin = await dbGetSetting('app_pin');
+  const entered = document.getElementById('pinInput').value.trim();
+  if (entered === savedPin) {
+    document.getElementById('pinOverlay').classList.remove('open');
+    document.getElementById('pinError').style.display = 'none';
+  } else {
+    document.getElementById('pinError').textContent = 'தவறான கடவுச்சொல். மீண்டும் முயற்சிக்கவும்.';
+    document.getElementById('pinError').style.display = 'block';
+  }
+}
+
+async function openPinSetup() {
+  const newPin = prompt('புதிய 4 இலக்க PIN எண்ணை உள்ளிடவும் (பூட்டை நீக்க காலியாக விட்டு OK அழுத்தவும்):');
+  if (newPin === null) return;
+  if (newPin.trim() === '') {
+    await dbDelete('settings', 'app_pin');
+    showToast('PIN பூட்டு நீக்கப்பட்டது');
+  } else if (/^\d{4}$/.test(newPin.trim())) {
+    await dbPut('settings', { key: 'app_pin', value: newPin.trim() });
+    showToast('4 இலக்க PIN பூட்டு அமைக்கப்பட்டது');
+  } else {
+    showToast('சரியாக 4 எண்களை மட்டும் உள்ளிடவும்');
+  }
+}
+
+// --- Sample Data ---
+async function seedSampleProducts() {
+  const samples = [
+    { tamil_name: 'மல்லித்தூள்', english_name: 'Coriander powder', search_aliases: 'malli, malli thool, தனியா தூள்', category: 'GRAMS', base_price: 130, base_unit: 'KG', available_options: [50, 100, 250, 500, 750, 1000] },
+    { tamil_name: 'சீரகம்', english_name: 'Cumin seeds', search_aliases: 'jeeragam, seeragam, jeera', category: 'GRAMS', base_price: 130, base_unit: 'KG', available_options: [50, 100, 200, 250, 500, 750, 1000] },
+    { tamil_name: 'மஞ்சள் தூள்', english_name: 'Turmeric powder', search_aliases: 'manjal, manjal thool', category: 'GRAMS', base_price: 220, base_unit: 'KG', available_options: [50, 100, 250, 500, 1000] },
+    { tamil_name: 'கடுகு', english_name: 'Mustard seeds', search_aliases: 'kadugu', category: 'GRAMS', base_price: 110, base_unit: 'KG', available_options: [50, 100, 250, 500, 1000] },
+    { tamil_name: 'மிளகாய்த்தூள்', english_name: 'Chilli powder', search_aliases: 'milagai thool, chilli', category: 'GRAMS', base_price: 280, base_unit: 'KG', available_options: [50, 100, 250, 500, 1000] },
+    { tamil_name: 'நல்லெண்ணெய்', english_name: 'Gingelly oil', search_aliases: 'nallennai, sesame oil', category: 'LITERS', base_price: 360, base_unit: 'LITER', available_options: [100, 200, 250, 500, 1000] },
+    { tamil_name: 'மேரி கோல்ட் பிஸ்கட்', english_name: 'Marie Gold Biscuit', search_aliases: 'marie, biscuit, பிஸ்கட்', category: 'PIECE', base_price: 10, base_unit: 'PIECE', available_options: [] }
+  ];
+  const now = new Date().toISOString();
+  for (const s of samples) {
+    await dbPut('products', { ...s, is_active: true, created_at: now, updated_at: now });
+  }
+  await loadProducts();
+  renderSearchResults('');
+  showToast('மாதிரி பொருட்கள் சேர்க்கப்பட்டன');
+}
+
+// --- Init ---
+async function loadProducts() {
+  allProducts = await dbGetAll('products');
+  allProducts.sort((a, b) => a.tamil_name.localeCompare(b.tamil_name));
+}
+
+let searchTimer;
+document.getElementById('mainSearchInput').addEventListener('input', (e) => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => renderSearchResults(e.target.value), 120);
+});
+document.getElementById('listSearchInput').addEventListener('input', () => renderProductList());
+document.getElementById('amountInput').addEventListener('input', updateCalcA);
+document.getElementById('weightInput').addEventListener('input', updateCalcB);
+document.getElementById('pieceQtyInput').addEventListener('input', updatePieceCalc);
+
+(async function init() {
+  try {
+    await openDB();
+    await loadProducts();
+    await checkPinOnStart();
+    renderSearchResults('');
+  } catch (err) {
+    showToast('தரவுத்தளப் பிழை: ' + err.message);
+  }
+})();
+</script>
 </body>
 </html>
-```
