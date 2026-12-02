@@ -472,7 +472,7 @@
 
 
         <!-- =========================================================
-             SCREEN 3: பொருட்கள் பட்டியல் (CLEAN FOLDERS + DRAG & DROP)
+             SCREEN 3: பொருட்கள் பட்டியல் (CLEAN FOLDERS + ONE-TAP MOVE + AUTO-SCROLL DRAG)
         ========================================================== -->
         <section id="screen-products" class="screen-view">
             <header class="sticky top-0 z-20 bg-emerald-600 text-white px-3 py-3 shadow-sm flex items-center justify-between gap-2">
@@ -490,9 +490,8 @@
                 </button>
             </header>
 
-            <!-- Search Bar + Clean Folders Only (No clutter!) -->
+            <!-- Search Bar + Clean Folders Only -->
             <div class="bg-white border-b border-slate-200 px-4 py-3 space-y-3 sticky top-[68px] z-10">
-                <!-- Full Search Bar with Clear & Voice -->
                 <div class="relative flex items-center">
                     <svg class="w-5 h-5 text-slate-400 absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <circle cx="11" cy="11" r="8"></circle>
@@ -521,7 +520,6 @@
                     </button>
                 </div>
 
-                <!-- List Voice Status & Error -->
                 <div id="listVoiceStatusBanner" class="hidden px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0">
                         <span id="listVoicePulseDot" class="w-2 h-2 rounded-full bg-red-500 animate-ping shrink-0 hidden"></span>
@@ -734,6 +732,25 @@
          MODALS & OVERLAYS
     ========================================================== -->
 
+    <!-- Quick One-Tap Move to Folder Modal -->
+    <div id="moveFolderModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-sm p-5 space-y-3 shadow-xl max-h-[80dvh] flex flex-col">
+            <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <h3 class="text-base font-bold text-slate-900">கோப்புறைக்கு மாற்று</h3>
+                    <p id="moveProductSubtitle" class="text-xs font-semibold text-emerald-700 truncate mt-0.5"></p>
+                </div>
+                <button id="closeMoveModalBtn" type="button" class="min-w-[36px] min-h-[36px] rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0" aria-label="மூடு">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div id="moveFolderOptionsList" class="space-y-2 overflow-y-auto py-1"></div>
+        </div>
+    </div>
+
     <!-- Create / Edit Folder Modal -->
     <div id="folderModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-xl">
@@ -931,7 +948,7 @@
             if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
                 try {
                     const swCode = `
-                        const CACHE = 'maligai-pwa-v3';
+                        const CACHE = 'maligai-pwa-v4';
                         self.addEventListener('install', e => { self.skipWaiting(); });
                         self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
                         self.addEventListener('fetch', e => {
@@ -1300,7 +1317,7 @@
             products: [],
             folders: [],
             selectedProduct: null,
-            activeFolderId: null, // null = root list (unassigned only), number = inside that folder
+            activeFolderId: null,
             addCategory: 'GRAMS',
             addSelectedOptions: [50, 100, 250, 500, 1000],
             editCategory: 'GRAMS',
@@ -1662,7 +1679,7 @@
         }
 
         // ==========================================
-        // 9. SCREEN 3: CLEAN FOLDERS + DRAG & DROP
+        // 9. SCREEN 3: CLEAN FOLDERS + ONE-TAP MOVE + AUTO-SCROLL DRAG
         // ==========================================
         function renderFoldersBar() {
             const foldersSection = document.getElementById('foldersSection');
@@ -1671,7 +1688,6 @@
             const heading = document.getElementById('activeFolderHeading');
             const manageBtn = document.getElementById('manageActiveFolderBtn');
 
-            // Inside a specific folder view
             if (State.activeFolderId !== null) {
                 const fName = getFolderName(State.activeFolderId);
                 headerTitle.textContent = `📁 ${fName}`;
@@ -1681,7 +1697,6 @@
                 return;
             }
 
-            // Root view: show ONLY user-created folders
             headerTitle.textContent = 'பொருட்கள் பட்டியல்';
             foldersSection.classList.remove('hidden');
             heading.textContent = 'பொருட்கள்';
@@ -1712,7 +1727,6 @@
                     renderProductsList();
                 });
 
-                // Desktop HTML5 Drag & Drop target
                 btn.addEventListener('dragover', (e) => {
                     e.preventDefault();
                     btn.classList.add('folder-drop-active');
@@ -1723,17 +1737,60 @@
                     btn.classList.remove('folder-drop-active');
                     const prodId = Number(e.dataTransfer.getData('text/plain'));
                     const targetFolderId = Number(btn.getAttribute('data-drop-folder'));
-                    if (prodId && targetFolderId) await handleDropProductToFolder(prodId, targetFolderId);
+                    if (prodId && targetFolderId) await handleMoveProductToFolder(prodId, targetFolderId);
                 });
             });
         }
 
-        async function handleDropProductToFolder(productId, targetFolderId) {
+        async function handleMoveProductToFolder(productId, targetFolderId) {
             const prod = State.products.find(p => Number(p.id) === Number(productId));
             if (!prod) return;
             await DB.moveProductToFolder(productId, targetFolderId);
             await refreshDataFromDB();
-            showToast(`"${prod.tamil_name}" → "${getFolderName(targetFolderId)}" கோப்புறையில் சேர்க்கப்பட்டது.`);
+            if (targetFolderId) {
+                showToast(`"${prod.tamil_name}" → "${getFolderName(targetFolderId)}" கோப்புறையில் சேர்க்கப்பட்டது.`);
+            } else {
+                showToast(`"${prod.tamil_name}" கோப்புறையிலிருந்து நீக்கப்பட்டது.`);
+            }
+        }
+
+        function openMoveFolderModal(productId) {
+            const prod = State.products.find(p => Number(p.id) === Number(productId));
+            if (!prod) return;
+
+            document.getElementById('moveProductSubtitle').textContent = prod.tamil_name;
+            const listEl = document.getElementById('moveFolderOptionsList');
+
+            let html = State.folders.map(f => {
+                const isCurrent = Number(prod.folder_id) === Number(f.id);
+                return `
+                    <button type="button" data-pick-folder="${f.id}" class="w-full min-h-[48px] px-4 rounded-xl border-2 flex items-center justify-between text-sm font-bold active:scale-[0.99] transition-all ${
+                        isCurrent ? 'border-emerald-600 bg-emerald-50 text-emerald-900' : 'border-slate-200 bg-slate-50 text-slate-800 hover:border-amber-400'
+                    }">
+                        <span class="truncate">📁 ${escapeHTML(f.name)}</span>
+                        ${isCurrent ? '<span class="text-xs text-emerald-700 shrink-0">✓ உள்ளது</span>' : ''}
+                    </button>
+                `;
+            }).join('');
+
+            if (prod.folder_id) {
+                html += `
+                    <button type="button" data-pick-folder="" class="w-full min-h-[46px] px-4 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-bold active:scale-[0.99] transition-all mt-1">
+                        கோப்புறையிலிருந்து நீக்கு
+                    </button>
+                `;
+            }
+
+            listEl.innerHTML = html;
+            listEl.querySelectorAll('[data-pick-folder]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const targetId = btn.getAttribute('data-pick-folder') || null;
+                    document.getElementById('moveFolderModal').classList.add('hidden');
+                    await handleMoveProductToFolder(productId, targetId);
+                });
+            });
+
+            document.getElementById('moveFolderModal').classList.remove('hidden');
         }
 
         function renderProductsList() {
@@ -1745,13 +1802,10 @@
 
             let sourceList = [];
             if (State.activeFolderId !== null) {
-                // Inside a folder: show/search only products in this folder
                 sourceList = State.products.filter(p => Number(p.folder_id) === Number(State.activeFolderId));
             } else if (query) {
-                // Searching on root: search across ALL products so nothing is hidden
                 sourceList = State.products;
             } else {
-                // Root list (default): show ONLY unassigned products (moved items vanish from here!)
                 sourceList = State.products.filter(p => !p.folder_id);
             }
 
@@ -1771,15 +1825,16 @@
             }
 
             const showDragHandle = State.activeFolderId === null && !query && State.folders.length > 0;
+            const showMoveBtn = State.folders.length > 0;
 
             container.innerHTML = filtered.map(p => {
                 const catLabel = CATEGORY_LABELS[p.category] || p.category;
                 const unitLabel = UNIT_LABELS[p.base_unit] || p.base_unit;
                 const fName = query ? getFolderName(p.folder_id) : '';
                 return `
-                    <div data-row-calc="${p.id}" ${showDragHandle ? 'draggable="true"' : ''} class="product-drag-row bg-white rounded-2xl border border-slate-200 px-3 py-3.5 flex items-center justify-between gap-2.5 shadow-xs cursor-pointer active:bg-emerald-50/40 transition-colors">
+                    <div data-row-calc="${p.id}" ${showDragHandle ? 'draggable="true"' : ''} class="product-drag-row bg-white rounded-2xl border border-slate-200 px-3 py-3.5 flex items-center justify-between gap-2 shadow-xs cursor-pointer active:bg-emerald-50/40 transition-colors">
                         ${showDragHandle ? `
-                        <div data-drag-handle="${p.id}" data-drag-name="${escapeHTML(p.tamil_name)}" class="drag-handle min-w-[34px] min-h-[44px] rounded-lg text-slate-400 hover:text-emerald-700 flex items-center justify-center shrink-0" title="கோப்புறைக்கு இழுத்துப் போடவும்">
+                        <div data-drag-handle="${p.id}" data-drag-name="${escapeHTML(p.tamil_name)}" class="drag-handle min-w-[30px] min-h-[44px] rounded-lg text-slate-400 hover:text-emerald-700 flex items-center justify-center shrink-0" title="கோப்புறைக்கு இழுத்துப் போடவும்">
                             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                                 <circle cx="9" cy="6" r="1.6"></circle>
                                 <circle cx="15" cy="6" r="1.6"></circle>
@@ -1800,12 +1855,21 @@
                             </div>
                         </div>
 
-                        <button type="button" data-edit-id="${p.id}" class="min-w-[44px] min-h-[44px] rounded-xl text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 active:scale-95 flex items-center justify-center shrink-0 transition-all" aria-label="திருத்து">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                            </svg>
-                        </button>
+                        <div class="flex items-center gap-1 shrink-0">
+                            ${showMoveBtn ? `
+                            <button type="button" data-move-id="${p.id}" class="min-w-[40px] min-h-[44px] rounded-xl text-amber-600 hover:bg-amber-50 active:scale-95 flex items-center justify-center transition-all" aria-label="கோப்புறைக்கு மாற்று" title="கோப்புறைக்கு மாற்று">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+                                </svg>
+                            </button>
+                            ` : ''}
+                            <button type="button" data-edit-id="${p.id}" class="min-w-[40px] min-h-[44px] rounded-xl text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 active:scale-95 flex items-center justify-center transition-all" aria-label="திருத்து">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                </svg>
+                            </button>
+                        </div>
                     </div>
                 `;
             }).join('');
@@ -1821,6 +1885,13 @@
                 }
             });
 
+            container.querySelectorAll('[data-move-id]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openMoveFolderModal(Number(btn.getAttribute('data-move-id')));
+                });
+            });
+
             container.querySelectorAll('[data-edit-id]').forEach(btn => {
                 btn.addEventListener('click', (e) => {
                     e.stopPropagation();
@@ -1828,13 +1899,18 @@
                 });
             });
 
-            // Mobile Touch Drag & Drop
+            // Mobile Touch Drag & Drop with Edge Auto-Scroll
             container.querySelectorAll('[data-drag-handle]').forEach(handle => {
                 let ghost = null;
                 let currentDropEl = null;
+                let scrollInterval = null;
                 const prodId = Number(handle.getAttribute('data-drag-handle'));
                 const prodName = handle.getAttribute('data-drag-name');
                 const parentRow = handle.closest('.product-drag-row');
+
+                const stopAutoScroll = () => {
+                    if (scrollInterval) { clearInterval(scrollInterval); scrollInterval = null; }
+                };
 
                 handle.addEventListener('click', (e) => e.stopPropagation());
 
@@ -1857,6 +1933,14 @@
                     ghost.style.left = touch.clientX + 'px';
                     ghost.style.top = touch.clientY + 'px';
 
+                    // Auto-scroll when dragging near top or bottom of screen
+                    stopAutoScroll();
+                    if (touch.clientY < 160) {
+                        scrollInterval = setInterval(() => window.scrollBy(0, -16), 20);
+                    } else if (touch.clientY > window.innerHeight - 90) {
+                        scrollInterval = setInterval(() => window.scrollBy(0, 16), 20);
+                    }
+
                     const elBelow = document.elementFromPoint(touch.clientX, touch.clientY);
                     const dropTarget = elBelow ? elBelow.closest('[data-drop-folder]') : null;
 
@@ -1870,13 +1954,14 @@
                 }, { passive: false });
 
                 handle.addEventListener('touchend', async () => {
+                    stopAutoScroll();
                     parentRow.classList.remove('dragging-row');
                     if (ghost) { ghost.remove(); ghost = null; }
                     if (currentDropEl) {
                         currentDropEl.classList.remove('folder-drop-active');
                         const targetFolderId = Number(currentDropEl.getAttribute('data-drop-folder'));
                         currentDropEl = null;
-                        if (targetFolderId) await handleDropProductToFolder(prodId, targetFolderId);
+                        if (targetFolderId) await handleMoveProductToFolder(prodId, targetFolderId);
                     }
                 });
             });
@@ -1896,7 +1981,6 @@
             document.getElementById('addFormError').classList.add('hidden');
             State.addCategory = 'GRAMS';
             State.addSelectedOptions = [50, 100, 250, 500, 1000];
-            // If inside a folder, automatically pre-select that folder!
             populateFolderSelect('addFolderSelect', State.activeFolderId || '');
             renderCategoryFormUI('add');
             navigateTo('screen-add');
@@ -2079,7 +2163,6 @@
         // 12. EVENT LISTENERS & BOOTSTRAP
         // ==========================================
         function bindEvents() {
-            // Navigation
             document.getElementById('goToProductsBtn').addEventListener('click', () => {
                 State.activeFolderId = null;
                 document.getElementById('listSearchInput').value = '';
@@ -2088,7 +2171,6 @@
                 navigateTo('screen-products');
             });
 
-            // Back button in Screen 3: if inside a folder -> go back to root products list; else -> go back to main search
             document.getElementById('productsBackBtn').addEventListener('click', () => {
                 if (State.activeFolderId !== null) {
                     State.activeFolderId = null;
@@ -2107,8 +2189,8 @@
             document.getElementById('noMatchAddBtn').addEventListener('click', openAddScreen);
             document.getElementById('addBackBtn').addEventListener('click', () => navigateTo('screen-products'));
             document.getElementById('editBackBtn').addEventListener('click', () => navigateTo('screen-products'));
+            document.getElementById('closeMoveModalBtn').addEventListener('click', () => document.getElementById('moveFolderModal').classList.add('hidden'));
 
-            // Seed Sample Products
             document.getElementById('importSampleProductsBtn').addEventListener('click', async () => {
                 let count = 0;
                 for (const p of SAMPLE_PRODUCTS) {
@@ -2118,7 +2200,6 @@
                 showToast(`${count} மாதிரி பொருட்கள் சேர்க்கப்பட்டன.`);
             });
 
-            // Screen 1 Search & Voice
             document.getElementById('mainSearchInput').addEventListener('input', () => {
                 clearTimeout(searchDebounce);
                 searchDebounce = setTimeout(renderMainSearch, 100);
@@ -2140,7 +2221,6 @@
                 onSearch: renderMainSearch
             });
 
-            // Screen 3 Search & Voice
             document.getElementById('listSearchInput').addEventListener('input', () => {
                 clearTimeout(listSearchDebounce);
                 listSearchDebounce = setTimeout(renderProductsList, 100);
