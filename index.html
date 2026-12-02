@@ -472,7 +472,7 @@
 
 
         <!-- =========================================================
-             SCREEN 3: பொருட்கள் பட்டியல் (FOLDERS + DRAG & DROP + FULL SEARCH)
+             SCREEN 3: பொருட்கள் பட்டியல் (CLEAN FOLDERS + DRAG & DROP)
         ========================================================== -->
         <section id="screen-products" class="screen-view">
             <header class="sticky top-0 z-20 bg-emerald-600 text-white px-3 py-3 shadow-sm flex items-center justify-between gap-2">
@@ -481,7 +481,7 @@
                         <polyline points="15 18 9 12 15 6"></polyline>
                     </svg>
                 </button>
-                <h2 class="text-base font-bold truncate flex-1 text-center">பொருட்கள் பட்டியல்</h2>
+                <h2 id="productsHeaderTitle" class="text-base font-bold truncate flex-1 text-center">பொருட்கள் பட்டியல்</h2>
                 <button id="addProductPlusBtn" type="button" class="min-w-[44px] min-h-[44px] rounded-xl bg-white text-emerald-700 active:scale-95 flex items-center justify-center shadow-sm shrink-0" aria-label="புதிய பொருள் சேர்">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
                         <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -490,7 +490,7 @@
                 </button>
             </header>
 
-            <!-- Search (Same Smart Search + Voice as Main Dashboard), Folders & Category Filters -->
+            <!-- Search Bar + Clean Folders Only (No clutter!) -->
             <div class="bg-white border-b border-slate-200 px-4 py-3 space-y-3 sticky top-[68px] z-10">
                 <!-- Full Search Bar with Clear & Voice -->
                 <div class="relative flex items-center">
@@ -531,11 +531,11 @@
                 </div>
                 <div id="listErrorBanner" class="hidden px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium"></div>
 
-                <!-- FOLDERS BAR (+ Create Folder & Drop Targets) -->
-                <div class="space-y-1.5">
+                <!-- ONLY USER FOLDERS (Shown on root view) -->
+                <div id="foldersSection" class="space-y-2">
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-bold text-slate-500">கோப்புறைகள் (பொருளை இழுத்துப் போடலாம்)</span>
-                        <button id="createFolderBtn" type="button" class="min-h-[30px] px-2.5 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition-transform">
+                        <span class="text-xs font-bold text-slate-600">கோப்புறைகள்</span>
+                        <button id="createFolderBtn" type="button" class="min-h-[32px] px-3 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-bold flex items-center gap-1 active:scale-95 transition-transform">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
                                 <line x1="12" y1="5" x2="12" y2="19"></line>
                                 <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -543,22 +543,14 @@
                             <span>புதிய கோப்புறை</span>
                         </button>
                     </div>
-                    <div id="foldersBar" class="flex items-center gap-2 overflow-x-auto pb-1 pt-0.5"></div>
-                </div>
-
-                <!-- Category Filter Chips -->
-                <div class="flex items-center gap-2 overflow-x-auto pb-0.5">
-                    <button type="button" data-filter="ALL" class="filter-chip min-h-[34px] px-3 rounded-xl text-xs font-bold whitespace-nowrap bg-emerald-600 text-white">அனைத்தும்</button>
-                    <button type="button" data-filter="GRAMS" class="filter-chip min-h-[34px] px-3 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700">கிராம்</button>
-                    <button type="button" data-filter="LITERS" class="filter-chip min-h-[34px] px-3 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700">லிட்டர்</button>
-                    <button type="button" data-filter="PIECE" class="filter-chip min-h-[34px] px-3 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700">எண்ணிக்கை</button>
+                    <div id="foldersBar" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
                 </div>
             </div>
 
             <!-- Product List -->
             <main class="flex-1 p-4 space-y-3">
                 <div class="flex items-center justify-between px-1 gap-2">
-                    <span id="activeFolderHeading" class="text-xs font-bold text-slate-600 truncate">சேமிக்கப்பட்ட பொருட்கள்</span>
+                    <span id="activeFolderHeading" class="text-xs font-bold text-slate-600 truncate">பொருட்கள்</span>
                     <div class="flex items-center gap-1.5 shrink-0">
                         <button id="manageActiveFolderBtn" type="button" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 active:scale-95">கோப்புறை திருத்து</button>
                         <span id="productsCountBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0</span>
@@ -870,7 +862,7 @@
         // 1. CONSTANTS & SAMPLE DATA
         // ==========================================
         const DB_NAME = 'TamilGroceryDB';
-        const DB_VERSION = 2; // Safe upgrade from v1 -> v2 (adds folders store, preserves all existing products!)
+        const DB_VERSION = 2;
 
         const GRAM_OPTIONS = [
             { value: 50, label: '50 கி' },
@@ -939,7 +931,7 @@
             if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
                 try {
                     const swCode = `
-                        const CACHE = 'maligai-pwa-v2';
+                        const CACHE = 'maligai-pwa-v3';
                         self.addEventListener('install', e => { self.skipWaiting(); });
                         self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
                         self.addEventListener('fetch', e => {
@@ -1126,7 +1118,6 @@
                 });
             },
 
-            // --- FOLDERS CRUD ---
             async getAllFolders() {
                 const db = await this.open();
                 return new Promise((resolve, reject) => {
@@ -1174,7 +1165,6 @@
             },
 
             async deleteFolder(id) {
-                // First unassign all products in this folder (never delete products!)
                 const products = await this.getAllProducts();
                 for (const p of products) {
                     if (Number(p.folder_id) === Number(id)) {
@@ -1310,8 +1300,7 @@
             products: [],
             folders: [],
             selectedProduct: null,
-            activeFolderFilter: 'ALL', // 'ALL', 'UNASSIGNED', or numeric folder id
-            listCategoryFilter: 'ALL',
+            activeFolderId: null, // null = root list (unassigned only), number = inside that folder
             addCategory: 'GRAMS',
             addSelectedOptions: [50, 100, 250, 500, 1000],
             editCategory: 'GRAMS',
@@ -1673,75 +1662,70 @@
         }
 
         // ==========================================
-        // 9. SCREEN 3: FOLDERS + DRAG & DROP + LIST
+        // 9. SCREEN 3: CLEAN FOLDERS + DRAG & DROP
         // ==========================================
         function renderFoldersBar() {
+            const foldersSection = document.getElementById('foldersSection');
             const bar = document.getElementById('foldersBar');
-            const unassignedCount = State.products.filter(p => !p.folder_id).length;
+            const headerTitle = document.getElementById('productsHeaderTitle');
+            const heading = document.getElementById('activeFolderHeading');
+            const manageBtn = document.getElementById('manageActiveFolderBtn');
 
-            const chips = [
-                { id: 'ALL', label: `அனைத்தும் (${State.products.length})`, droppable: false },
-                { id: 'UNASSIGNED', label: `கோப்புறை இல்லாதவை (${unassignedCount})`, droppable: true, targetId: '' },
-                ...State.folders.map(f => {
-                    const cnt = State.products.filter(p => Number(p.folder_id) === Number(f.id)).length;
-                    return { id: String(f.id), label: `📁 ${escapeHTML(f.name)} (${cnt})`, droppable: true, targetId: String(f.id) };
-                })
-            ];
+            // Inside a specific folder view
+            if (State.activeFolderId !== null) {
+                const fName = getFolderName(State.activeFolderId);
+                headerTitle.textContent = `📁 ${fName}`;
+                foldersSection.classList.add('hidden');
+                heading.textContent = `${fName} பொருட்கள்`;
+                manageBtn.classList.remove('hidden');
+                return;
+            }
 
-            bar.innerHTML = chips.map(c => {
-                const active = String(State.activeFolderFilter) === String(c.id);
+            // Root view: show ONLY user-created folders
+            headerTitle.textContent = 'பொருட்கள் பட்டியல்';
+            foldersSection.classList.remove('hidden');
+            heading.textContent = 'பொருட்கள்';
+            manageBtn.classList.add('hidden');
+
+            if (State.folders.length === 0) {
+                bar.innerHTML = `<span class="text-xs text-slate-400 py-1">கோப்புறைகள் இல்லை — "+ புதிய கோப்புறை" அழுத்தி உருவாக்கவும்.</span>`;
+                return;
+            }
+
+            bar.innerHTML = State.folders.map(f => {
+                const cnt = State.products.filter(p => Number(p.folder_id) === Number(f.id)).length;
                 return `
                     <button
                         type="button"
-                        data-folder-chip="${c.id}"
-                        ${c.droppable ? `data-drop-folder="${c.targetId}"` : ''}
-                        class="folder-chip min-h-[38px] px-3 rounded-xl border-2 text-xs font-bold whitespace-nowrap transition-all shrink-0 ${
-                            active
-                                ? 'border-amber-500 bg-amber-50 text-amber-900'
-                                : 'border-slate-200 bg-slate-50 text-slate-700'
-                        }"
-                    >${c.label}</button>
+                        data-open-folder="${f.id}"
+                        data-drop-folder="${f.id}"
+                        class="folder-chip min-h-[40px] px-3.5 rounded-xl border-2 border-amber-300 bg-amber-50 text-amber-900 text-xs font-bold whitespace-nowrap transition-all shrink-0 active:scale-95"
+                    >📁 ${escapeHTML(f.name)} (${cnt})</button>
                 `;
             }).join('');
 
-            bar.querySelectorAll('[data-folder-chip]').forEach(btn => {
+            bar.querySelectorAll('[data-open-folder]').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    State.activeFolderFilter = btn.getAttribute('data-folder-chip');
+                    State.activeFolderId = Number(btn.getAttribute('data-open-folder'));
+                    document.getElementById('listSearchInput').value = '';
                     renderFoldersBar();
                     renderProductsList();
                 });
 
                 // Desktop HTML5 Drag & Drop target
-                if (btn.hasAttribute('data-drop-folder')) {
-                    btn.addEventListener('dragover', (e) => {
-                        e.preventDefault();
-                        btn.classList.add('folder-drop-active');
-                    });
-                    btn.addEventListener('dragleave', () => btn.classList.remove('folder-drop-active'));
-                    btn.addEventListener('drop', async (e) => {
-                        e.preventDefault();
-                        btn.classList.remove('folder-drop-active');
-                        const prodId = Number(e.dataTransfer.getData('text/plain'));
-                        const targetFolderId = btn.getAttribute('data-drop-folder') || null;
-                        if (prodId) await handleDropProductToFolder(prodId, targetFolderId);
-                    });
-                }
+                btn.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    btn.classList.add('folder-drop-active');
+                });
+                btn.addEventListener('dragleave', () => btn.classList.remove('folder-drop-active'));
+                btn.addEventListener('drop', async (e) => {
+                    e.preventDefault();
+                    btn.classList.remove('folder-drop-active');
+                    const prodId = Number(e.dataTransfer.getData('text/plain'));
+                    const targetFolderId = Number(btn.getAttribute('data-drop-folder'));
+                    if (prodId && targetFolderId) await handleDropProductToFolder(prodId, targetFolderId);
+                });
             });
-
-            // Show "Edit Folder" button only when a custom folder is selected
-            const manageBtn = document.getElementById('manageActiveFolderBtn');
-            const heading = document.getElementById('activeFolderHeading');
-            if (State.activeFolderFilter === 'ALL') {
-                heading.textContent = 'அனைத்துப் பொருட்கள்';
-                manageBtn.classList.add('hidden');
-            } else if (State.activeFolderFilter === 'UNASSIGNED') {
-                heading.textContent = 'கோப்புறை இல்லாத பொருட்கள்';
-                manageBtn.classList.add('hidden');
-            } else {
-                const fName = getFolderName(State.activeFolderFilter);
-                heading.textContent = `📁 ${fName}`;
-                manageBtn.classList.remove('hidden');
-            }
         }
 
         async function handleDropProductToFolder(productId, targetFolderId) {
@@ -1749,11 +1733,7 @@
             if (!prod) return;
             await DB.moveProductToFolder(productId, targetFolderId);
             await refreshDataFromDB();
-            if (targetFolderId) {
-                showToast(`"${prod.tamil_name}" → "${getFolderName(targetFolderId)}" கோப்புறையில் சேர்க்கப்பட்டது.`);
-            } else {
-                showToast(`"${prod.tamil_name}" கோப்புறையிலிருந்து நீக்கப்பட்டது.`);
-            }
+            showToast(`"${prod.tamil_name}" → "${getFolderName(targetFolderId)}" கோப்புறையில் சேர்க்கப்பட்டது.`);
         }
 
         function renderProductsList() {
@@ -1763,39 +1743,42 @@
             const container = document.getElementById('productsListContainer');
             const badge = document.getElementById('productsCountBadge');
 
-            // Apply smart search engine first
-            let filtered = searchProducts(State.products, query);
-
-            // Apply folder filter
-            if (State.activeFolderFilter === 'UNASSIGNED') {
-                filtered = filtered.filter(p => !p.folder_id);
-            } else if (State.activeFolderFilter !== 'ALL') {
-                filtered = filtered.filter(p => Number(p.folder_id) === Number(State.activeFolderFilter));
+            let sourceList = [];
+            if (State.activeFolderId !== null) {
+                // Inside a folder: show/search only products in this folder
+                sourceList = State.products.filter(p => Number(p.folder_id) === Number(State.activeFolderId));
+            } else if (query) {
+                // Searching on root: search across ALL products so nothing is hidden
+                sourceList = State.products;
+            } else {
+                // Root list (default): show ONLY unassigned products (moved items vanish from here!)
+                sourceList = State.products.filter(p => !p.folder_id);
             }
 
-            // Apply category filter
-            if (State.listCategoryFilter !== 'ALL') {
-                filtered = filtered.filter(p => p.category === State.listCategoryFilter);
-            }
-
+            const filtered = searchProducts(sourceList, query);
             badge.textContent = filtered.length;
 
             if (filtered.length === 0) {
+                const emptyMsg = State.activeFolderId !== null
+                    ? 'இந்தக் கோப்புறையில் பொருட்கள் இல்லை. மேலே உள்ள (+) பொத்தானை அழுத்திச் சேர்க்கவும்.'
+                    : (query ? 'பொருள் கிடைக்கவில்லை.' : 'பொருட்கள் அனைத்தும் கோப்புறைகளில் உள்ளன. மேலே உள்ள (+) பொத்தானை அழுத்திப் புதிய பொருள் சேர்க்கலாம்.');
                 container.innerHTML = `
                     <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-500">
-                        பொருட்கள் எதுவும் இல்லை.
+                        ${emptyMsg}
                     </div>
                 `;
                 return;
             }
 
+            const showDragHandle = State.activeFolderId === null && !query && State.folders.length > 0;
+
             container.innerHTML = filtered.map(p => {
                 const catLabel = CATEGORY_LABELS[p.category] || p.category;
                 const unitLabel = UNIT_LABELS[p.base_unit] || p.base_unit;
-                const fName = getFolderName(p.folder_id);
+                const fName = query ? getFolderName(p.folder_id) : '';
                 return `
-                    <div data-row-calc="${p.id}" draggable="true" class="product-drag-row bg-white rounded-2xl border border-slate-200 px-3 py-3.5 flex items-center justify-between gap-2.5 shadow-xs cursor-pointer active:bg-emerald-50/40 transition-colors">
-                        <!-- Drag Handle (Touch & Desktop) -->
+                    <div data-row-calc="${p.id}" ${showDragHandle ? 'draggable="true"' : ''} class="product-drag-row bg-white rounded-2xl border border-slate-200 px-3 py-3.5 flex items-center justify-between gap-2.5 shadow-xs cursor-pointer active:bg-emerald-50/40 transition-colors">
+                        ${showDragHandle ? `
                         <div data-drag-handle="${p.id}" data-drag-name="${escapeHTML(p.tamil_name)}" class="drag-handle min-w-[34px] min-h-[44px] rounded-lg text-slate-400 hover:text-emerald-700 flex items-center justify-center shrink-0" title="கோப்புறைக்கு இழுத்துப் போடவும்">
                             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                                 <circle cx="9" cy="6" r="1.6"></circle>
@@ -1806,8 +1789,9 @@
                                 <circle cx="15" cy="18" r="1.6"></circle>
                             </svg>
                         </div>
+                        ` : ''}
 
-                        <div class="min-w-0 flex-1">
+                        <div class="min-w-0 flex-1 ${showDragHandle ? '' : 'pl-1'}">
                             <p class="text-base font-bold text-slate-900 truncate">${escapeHTML(p.tamil_name)}</p>
                             <div class="flex items-center gap-1.5 mt-1 flex-wrap">
                                 <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${catLabel}</span>
@@ -1826,18 +1810,17 @@
                 `;
             }).join('');
 
-            // Row click -> Calculator
             container.querySelectorAll('[data-row-calc]').forEach(row => {
                 row.addEventListener('click', () => openCalculatorScreen(Number(row.getAttribute('data-row-calc'))));
-                // Desktop DragStart
-                row.addEventListener('dragstart', (e) => {
-                    e.dataTransfer.setData('text/plain', row.getAttribute('data-row-calc'));
-                    row.classList.add('dragging-row');
-                });
-                row.addEventListener('dragend', () => row.classList.remove('dragging-row'));
+                if (showDragHandle) {
+                    row.addEventListener('dragstart', (e) => {
+                        e.dataTransfer.setData('text/plain', row.getAttribute('data-row-calc'));
+                        row.classList.add('dragging-row');
+                    });
+                    row.addEventListener('dragend', () => row.classList.remove('dragging-row'));
+                }
             });
 
-            // Edit pencil button
             container.querySelectorAll('[data-edit-id]').forEach(btn => {
                 btn.addEventListener('click', (e) => {
                     e.stopPropagation();
@@ -1845,7 +1828,7 @@
                 });
             });
 
-            // Mobile Touch Drag & Drop on Drag Handle
+            // Mobile Touch Drag & Drop
             container.querySelectorAll('[data-drag-handle]').forEach(handle => {
                 let ghost = null;
                 let currentDropEl = null;
@@ -1891,9 +1874,9 @@
                     if (ghost) { ghost.remove(); ghost = null; }
                     if (currentDropEl) {
                         currentDropEl.classList.remove('folder-drop-active');
-                        const targetFolderId = currentDropEl.getAttribute('data-drop-folder') || null;
+                        const targetFolderId = Number(currentDropEl.getAttribute('data-drop-folder'));
                         currentDropEl = null;
-                        await handleDropProductToFolder(prodId, targetFolderId);
+                        if (targetFolderId) await handleDropProductToFolder(prodId, targetFolderId);
                     }
                 });
             });
@@ -1913,8 +1896,8 @@
             document.getElementById('addFormError').classList.add('hidden');
             State.addCategory = 'GRAMS';
             State.addSelectedOptions = [50, 100, 250, 500, 1000];
-            const defaultFolder = (State.activeFolderFilter !== 'ALL' && State.activeFolderFilter !== 'UNASSIGNED') ? State.activeFolderFilter : '';
-            populateFolderSelect('addFolderSelect', defaultFolder);
+            // If inside a folder, automatically pre-select that folder!
+            populateFolderSelect('addFolderSelect', State.activeFolderId || '');
             renderCategoryFormUI('add');
             navigateTo('screen-add');
         }
@@ -2097,8 +2080,26 @@
         // ==========================================
         function bindEvents() {
             // Navigation
-            document.getElementById('goToProductsBtn').addEventListener('click', () => { renderFoldersBar(); renderProductsList(); navigateTo('screen-products'); });
-            document.getElementById('productsBackBtn').addEventListener('click', () => navigateTo('screen-search'));
+            document.getElementById('goToProductsBtn').addEventListener('click', () => {
+                State.activeFolderId = null;
+                document.getElementById('listSearchInput').value = '';
+                renderFoldersBar();
+                renderProductsList();
+                navigateTo('screen-products');
+            });
+
+            // Back button in Screen 3: if inside a folder -> go back to root products list; else -> go back to main search
+            document.getElementById('productsBackBtn').addEventListener('click', () => {
+                if (State.activeFolderId !== null) {
+                    State.activeFolderId = null;
+                    document.getElementById('listSearchInput').value = '';
+                    renderFoldersBar();
+                    renderProductsList();
+                } else {
+                    navigateTo('screen-search');
+                }
+            });
+
             document.getElementById('calcBackBtn').addEventListener('click', () => navigateTo('screen-search'));
             document.getElementById('calcEditBtn').addEventListener('click', () => { if (State.selectedProduct) openEditScreen(State.selectedProduct.id); });
             document.getElementById('addProductPlusBtn').addEventListener('click', openAddScreen);
@@ -2139,7 +2140,7 @@
                 onSearch: renderMainSearch
             });
 
-            // Screen 3 Search & Voice (Identical Smart Engine!)
+            // Screen 3 Search & Voice
             document.getElementById('listSearchInput').addEventListener('input', () => {
                 clearTimeout(listSearchDebounce);
                 listSearchDebounce = setTimeout(renderProductsList, 100);
@@ -2173,7 +2174,7 @@
             });
 
             document.getElementById('manageActiveFolderBtn').addEventListener('click', () => {
-                const f = State.folders.find(x => String(x.id) === String(State.activeFolderFilter));
+                const f = State.folders.find(x => Number(x.id) === Number(State.activeFolderId));
                 if (!f) return;
                 document.getElementById('folderModalTitle').textContent = 'கோப்புறை திருத்து';
                 document.getElementById('editingFolderId').value = f.id;
@@ -2202,8 +2203,7 @@
                         await DB.updateFolder(id, name);
                         showToast('கோப்புறை பெயர் மாற்றப்பட்டது.');
                     } else {
-                        const created = await DB.addFolder(name);
-                        State.activeFolderFilter = String(created.id);
+                        await DB.addFolder(name);
                         showToast('புதிய கோப்புறை உருவாக்கப்பட்டது.');
                     }
                     document.getElementById('folderModal').classList.add('hidden');
@@ -2218,7 +2218,7 @@
                 const id = document.getElementById('editingFolderId').value;
                 if (!id) return;
                 await DB.deleteFolder(id);
-                State.activeFolderFilter = 'ALL';
+                State.activeFolderId = null;
                 document.getElementById('folderModal').classList.add('hidden');
                 await refreshDataFromDB();
                 showToast('கோப்புறை நீக்கப்பட்டது (பொருட்கள் பாதுகாப்பாக உள்ளன).');
@@ -2244,19 +2244,6 @@
                 const inp = document.getElementById('pieceQtyInput');
                 inp.value = Math.max(1, (parseInt(inp.value, 10) || 2) - 1);
                 updatePieceCalculation();
-            });
-
-            // Screen 3 Category Filter
-            document.querySelectorAll('.filter-chip').forEach(chip => {
-                chip.addEventListener('click', () => {
-                    State.listCategoryFilter = chip.getAttribute('data-filter');
-                    document.querySelectorAll('.filter-chip').forEach(c => {
-                        const active = c.getAttribute('data-filter') === State.listCategoryFilter;
-                        c.className = 'filter-chip min-h-[34px] px-3 rounded-xl text-xs font-bold whitespace-nowrap ' +
-                            (active ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700');
-                    });
-                    renderProductsList();
-                });
             });
 
             // Screen 4 (Add)
