@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="ta">
 <head>
@@ -43,7 +42,6 @@
     </script>
 
     <style>
-        /* Mobile-First Android Safe-Area & Full-Screen Handling */
         :root {
             --sat: env(safe-area-inset-top, 0px);
             --sab: env(safe-area-inset-bottom, 0px);
@@ -61,7 +59,6 @@
             color: #0f172a;
         }
 
-        /* 100% width on mobile (320px - 432px+), centered mobile frame on desktop */
         #appShell {
             width: 100%;
             max-width: 480px;
@@ -83,12 +80,10 @@
             }
         }
 
-        /* Prevent unwanted mobile browser auto-zoom on form fields */
         input, select, textarea {
             font-size: 16px !important;
         }
 
-        /* Hide default number input spinners */
         input[type="number"]::-webkit-inner-spin-button,
         input[type="number"]::-webkit-outer-spin-button {
             -webkit-appearance: none;
@@ -98,7 +93,6 @@
             -moz-appearance: textfield;
         }
 
-        /* Voice listening pulse animation */
         @keyframes micPulse {
             0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
             70% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
@@ -110,7 +104,6 @@
             color: #ffffff !important;
         }
 
-        /* Smooth screen transitions */
         .screen-view {
             display: none;
             flex: 1;
@@ -124,13 +117,47 @@
             from { opacity: 0; transform: translateY(4px); }
             to { opacity: 1; transform: translateY(0); }
         }
+
+        /* Drag & Drop Visual Feedback */
+        .folder-drop-active {
+            border-color: #059669 !important;
+            background-color: #d1fae5 !important;
+            color: #065f46 !important;
+            transform: scale(1.06);
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.25);
+        }
+        .drag-ghost {
+            position: fixed;
+            z-index: 9999;
+            pointer-events: none;
+            background: #059669;
+            color: #ffffff;
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+            transform: translate(-50%, -120%);
+            white-space: nowrap;
+        }
+        .drag-handle {
+            touch-action: none;
+            cursor: grab;
+        }
+        .drag-handle:active {
+            cursor: grabbing;
+        }
+        .dragging-row {
+            opacity: 0.45;
+            border-color: #059669 !important;
+        }
     </style>
 </head>
 <body class="font-tamil antialiased selection:bg-emerald-600 selection:text-white">
 
     <div id="appShell">
 
-        <!-- Offline Status Banner (100% Tamil) -->
+        <!-- Offline Status Banner -->
         <div id="offlineBanner" class="hidden bg-amber-500 text-white text-xs font-bold text-center py-1.5 px-3">
             இணைய இணைப்பு இல்லை — ஆஃப்லைனில் செயல்படுகிறது
         </div>
@@ -151,7 +178,6 @@
                     </div>
 
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <!-- PIN Lock Status Button -->
                         <button id="headerPinBtn" type="button" class="min-w-[44px] min-h-[44px] rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 flex items-center justify-center transition-all" aria-label="பூட்டு அமைப்பு">
                             <svg id="headerLockClosedIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
@@ -163,7 +189,6 @@
                             </svg>
                         </button>
 
-                        <!-- Products List Navigation Button -->
                         <button id="goToProductsBtn" type="button" class="min-h-[44px] px-3.5 rounded-xl bg-white text-emerald-700 font-bold text-sm shadow-sm active:scale-95 transition-transform flex items-center gap-1.5">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                                 <line x1="8" y1="6" x2="21" y2="6"></line>
@@ -182,7 +207,6 @@
             <!-- Search Bar Container -->
             <div class="px-4 pt-4 pb-3 bg-white border-b border-slate-200 sticky top-[68px] z-10">
                 <div class="relative flex items-center">
-                    <!-- Search Icon -->
                     <svg class="w-5 h-5 text-slate-400 absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <circle cx="11" cy="11" r="8"></circle>
                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -196,7 +220,6 @@
                         class="w-full min-h-[52px] pl-11 pr-24 py-3 rounded-2xl bg-slate-100 border-2 border-transparent focus:border-emerald-600 focus:bg-white focus:outline-none text-slate-900 placeholder:text-slate-400 transition-all"
                     />
 
-                    <!-- Clear Search Button -->
                     <button id="clearMainSearchBtn" type="button" class="hidden absolute right-14 min-w-[38px] min-h-[38px] rounded-full text-slate-500 hover:bg-slate-200 flex items-center justify-center" aria-label="தேடலை அழி">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -204,7 +227,6 @@
                         </svg>
                     </button>
 
-                    <!-- Tamil Voice Search Button (ta-IN) -->
                     <button id="voiceSearchBtn" type="button" class="absolute right-1.5 min-w-[44px] min-h-[44px] rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95 flex items-center justify-center transition-all shadow-sm" aria-label="தமிழ் குரல் தேடல்">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
@@ -215,7 +237,6 @@
                     </button>
                 </div>
 
-                <!-- Voice Status / Recognized Tamil Text -->
                 <div id="voiceStatusBanner" class="hidden mt-2.5 px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0">
                         <span id="voicePulseDot" class="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping shrink-0 hidden"></span>
@@ -224,11 +245,9 @@
                     <button id="stopVoiceBtn" type="button" class="hidden text-xs font-bold px-2.5 py-1 rounded-lg bg-red-100 text-red-700 shrink-0">நிறுத்து</button>
                 </div>
 
-                <!-- Error Banner -->
                 <div id="mainErrorBanner" class="hidden mt-2.5 px-3.5 py-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium"></div>
             </div>
 
-            <!-- Main Search Results Area -->
             <main class="flex-1 p-4 space-y-3">
                 <div id="searchResultsMeta" class="hidden flex items-center justify-between text-xs font-semibold text-slate-500 px-1">
                     <span id="searchResultsCount">பொருட்கள்</span>
@@ -237,7 +256,6 @@
 
                 <div id="mainResultsList" class="space-y-2.5"></div>
 
-                <!-- Empty Database State -->
                 <div id="emptyDbState" class="hidden bg-white rounded-2xl border border-slate-200 p-6 text-center space-y-4 mt-2 shadow-xs">
                     <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                         <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -260,7 +278,6 @@
                     </div>
                 </div>
 
-                <!-- No Search Match State -->
                 <div id="noSearchMatchState" class="hidden bg-white rounded-2xl border border-slate-200 p-6 text-center space-y-3 mt-2 shadow-xs">
                     <p class="text-base font-bold text-slate-700">பொருள் கிடைக்கவில்லை</p>
                     <p class="text-sm text-slate-500">வேறு பெயரில் தேடவும் அல்லது இந்தப் பொருளைப் புதிதாகச் சேர்க்கவும்.</p>
@@ -295,7 +312,6 @@
             </header>
 
             <main class="flex-1 p-4 space-y-4">
-                <!-- Product Summary Card -->
                 <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex items-center justify-between gap-3">
                     <div class="min-w-0">
                         <p class="text-xs font-semibold text-emerald-700">அடிப்படை விலை</p>
@@ -308,7 +324,6 @@
 
                 <!-- GRAMS & LITERS SECTION -->
                 <div id="calcWeightVolumeSection" class="hidden space-y-4">
-                    <!-- Dynamic Options Price Table -->
                     <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
                         <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
                             <h3 id="calcTableTitle" class="text-sm font-bold text-slate-800">எடை வாரியான விலை</h3>
@@ -317,7 +332,7 @@
                         <div id="calcOptionsList" class="divide-y divide-slate-100"></div>
                     </div>
 
-                    <!-- CALCULATOR A: Amount -> Weight / Volume (Emerald Tinted Card) -->
+                    <!-- CALCULATOR A: Amount -> Weight / Volume -->
                     <div class="bg-emerald-50/70 rounded-2xl border-2 border-emerald-200 p-4 shadow-xs space-y-3">
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2 min-w-0">
@@ -363,7 +378,7 @@
                         </div>
                     </div>
 
-                    <!-- CALCULATOR B: Weight / Volume -> Price (Blue/Indigo Tinted Card) -->
+                    <!-- CALCULATOR B: Weight / Volume -> Price -->
                     <div class="bg-blue-50/80 rounded-2xl border-2 border-blue-200 p-4 shadow-xs space-y-3">
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2 min-w-0">
@@ -407,7 +422,7 @@
                     </div>
                 </div>
 
-                <!-- PIECE CATEGORY SECTION (No grams/liters/Calc A/Calc B) -->
+                <!-- PIECE CATEGORY SECTION -->
                 <div id="calcPieceSection" class="hidden space-y-4">
                     <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
                         <div class="flex items-center justify-between">
@@ -457,7 +472,7 @@
 
 
         <!-- =========================================================
-             SCREEN 3: பொருட்கள் பட்டியல்
+             SCREEN 3: பொருட்கள் பட்டியல் (FOLDERS + DRAG & DROP + FULL SEARCH)
         ========================================================== -->
         <section id="screen-products" class="screen-view">
             <header class="sticky top-0 z-20 bg-emerald-600 text-white px-3 py-3 shadow-sm flex items-center justify-between gap-2">
@@ -475,8 +490,9 @@
                 </button>
             </header>
 
-            <!-- Search & Category Filter Bar -->
+            <!-- Search (Same Smart Search + Voice as Main Dashboard), Folders & Category Filters -->
             <div class="bg-white border-b border-slate-200 px-4 py-3 space-y-3 sticky top-[68px] z-10">
+                <!-- Full Search Bar with Clear & Voice -->
                 <div class="relative flex items-center">
                     <svg class="w-5 h-5 text-slate-400 absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <circle cx="11" cy="11" r="8"></circle>
@@ -487,28 +503,71 @@
                         type="text"
                         autocomplete="off"
                         placeholder="பட்டியலில் தேடுங்கள்..."
-                        class="w-full min-h-[48px] pl-11 pr-4 py-2.5 rounded-xl bg-slate-100 border-2 border-transparent focus:border-emerald-600 focus:bg-white focus:outline-none text-slate-900 placeholder:text-slate-400"
+                        class="w-full min-h-[48px] pl-11 pr-24 py-2.5 rounded-xl bg-slate-100 border-2 border-transparent focus:border-emerald-600 focus:bg-white focus:outline-none text-slate-900 placeholder:text-slate-400 transition-all"
                     />
+                    <button id="clearListSearchBtn" type="button" class="hidden absolute right-14 min-w-[36px] min-h-[36px] rounded-full text-slate-500 hover:bg-slate-200 flex items-center justify-center" aria-label="தேடலை அழி">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                    <button id="listVoiceSearchBtn" type="button" class="absolute right-1.5 min-w-[40px] min-h-[40px] rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95 flex items-center justify-center transition-all shadow-sm" aria-label="தமிழ் குரல் தேடல்">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                            <line x1="12" y1="19" x2="12" y2="23"></line>
+                            <line x1="8" y1="23" x2="16" y2="23"></line>
+                        </svg>
+                    </button>
                 </div>
 
+                <!-- List Voice Status & Error -->
+                <div id="listVoiceStatusBanner" class="hidden px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span id="listVoicePulseDot" class="w-2 h-2 rounded-full bg-red-500 animate-ping shrink-0 hidden"></span>
+                        <span id="listVoiceStatusText" class="font-medium truncate">கேட்கிறது... தமிழில் பேசுங்கள்</span>
+                    </div>
+                    <button id="stopListVoiceBtn" type="button" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-lg bg-red-100 text-red-700 shrink-0">நிறுத்து</button>
+                </div>
+                <div id="listErrorBanner" class="hidden px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium"></div>
+
+                <!-- FOLDERS BAR (+ Create Folder & Drop Targets) -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-slate-500">கோப்புறைகள் (பொருளை இழுத்துப் போடலாம்)</span>
+                        <button id="createFolderBtn" type="button" class="min-h-[30px] px-2.5 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition-transform">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            <span>புதிய கோப்புறை</span>
+                        </button>
+                    </div>
+                    <div id="foldersBar" class="flex items-center gap-2 overflow-x-auto pb-1 pt-0.5"></div>
+                </div>
+
+                <!-- Category Filter Chips -->
                 <div class="flex items-center gap-2 overflow-x-auto pb-0.5">
-                    <button type="button" data-filter="ALL" class="filter-chip min-h-[38px] px-3.5 rounded-xl text-xs font-bold whitespace-nowrap bg-emerald-600 text-white">அனைத்தும்</button>
-                    <button type="button" data-filter="GRAMS" class="filter-chip min-h-[38px] px-3.5 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700">கிராம்</button>
-                    <button type="button" data-filter="LITERS" class="filter-chip min-h-[38px] px-3.5 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700">லிட்டர்</button>
-                    <button type="button" data-filter="PIECE" class="filter-chip min-h-[38px] px-3.5 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700">எண்ணிக்கை</button>
+                    <button type="button" data-filter="ALL" class="filter-chip min-h-[34px] px-3 rounded-xl text-xs font-bold whitespace-nowrap bg-emerald-600 text-white">அனைத்தும்</button>
+                    <button type="button" data-filter="GRAMS" class="filter-chip min-h-[34px] px-3 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700">கிராம்</button>
+                    <button type="button" data-filter="LITERS" class="filter-chip min-h-[34px] px-3 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700">லிட்டர்</button>
+                    <button type="button" data-filter="PIECE" class="filter-chip min-h-[34px] px-3 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700">எண்ணிக்கை</button>
                 </div>
             </div>
 
             <!-- Product List -->
             <main class="flex-1 p-4 space-y-3">
-                <div class="flex items-center justify-between px-1">
-                    <span class="text-xs font-semibold text-slate-500">சேமிக்கப்பட்ட பொருட்கள்</span>
-                    <span id="productsCountBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0</span>
+                <div class="flex items-center justify-between px-1 gap-2">
+                    <span id="activeFolderHeading" class="text-xs font-bold text-slate-600 truncate">சேமிக்கப்பட்ட பொருட்கள்</span>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button id="manageActiveFolderBtn" type="button" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 active:scale-95">கோப்புறை திருத்து</button>
+                        <span id="productsCountBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0</span>
+                    </div>
                 </div>
                 <div id="productsListContainer" class="space-y-2.5"></div>
             </main>
 
-            <!-- Bottom Tools Bar: Backup/Restore & PIN Lock -->
+            <!-- Bottom Tools Bar -->
             <footer class="sticky bottom-0 z-10 bg-white border-t border-slate-200 px-4 py-3 grid grid-cols-2 gap-2.5">
                 <button id="openBackupModalBtn" type="button" class="min-h-[46px] px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center gap-2 active:scale-[0.99] transition-all">
                     <svg class="w-4 h-4 text-emerald-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -562,6 +621,11 @@
                     </div>
 
                     <div>
+                        <label for="addFolderSelect" class="block text-xs font-bold text-slate-700 mb-1.5">கோப்புறை (விருப்பத்திற்கு)</label>
+                        <select id="addFolderSelect" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-emerald-600 focus:bg-white focus:outline-none font-semibold text-slate-800"></select>
+                    </div>
+
+                    <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5">பொருள் வகை *</label>
                         <div class="grid grid-cols-3 gap-2">
                             <button type="button" data-cat="GRAMS" class="add-cat-btn min-h-[48px] px-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 font-bold text-xs transition-all">கிராம்</button>
@@ -583,7 +647,6 @@
                         <div id="addOptionsGrid" class="grid grid-cols-3 gap-2"></div>
                     </div>
 
-                    <!-- Live Price Preview Table for Add Screen -->
                     <div id="addLivePreview" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2">
                         <p class="text-[11px] font-bold text-emerald-800">தானியங்கி விலை முன்னோட்டம்</p>
                         <div id="addLivePreviewItems" class="grid grid-cols-2 gap-1.5 text-xs font-semibold text-emerald-900"></div>
@@ -631,6 +694,11 @@
                     </div>
 
                     <div>
+                        <label for="editFolderSelect" class="block text-xs font-bold text-slate-700 mb-1.5">கோப்புறை</label>
+                        <select id="editFolderSelect" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-emerald-600 focus:bg-white focus:outline-none font-semibold text-slate-800"></select>
+                    </div>
+
+                    <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5">பொருள் வகை *</label>
                         <div class="grid grid-cols-3 gap-2">
                             <button type="button" data-cat="GRAMS" class="edit-cat-btn min-h-[48px] px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-bold text-xs transition-all">கிராம்</button>
@@ -652,7 +720,6 @@
                         <div id="editOptionsGrid" class="grid grid-cols-3 gap-2"></div>
                     </div>
 
-                    <!-- Live Recalculation Preview -->
                     <div id="editLivePreview" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2">
                         <p class="text-[11px] font-bold text-emerald-800">புதிய விலை முன்னோட்டம்</p>
                         <div id="editLivePreviewItems" class="grid grid-cols-2 gap-1.5 text-xs font-semibold text-emerald-900"></div>
@@ -672,8 +739,33 @@
     </div>
 
     <!-- =========================================================
-         MODALS & OVERLAYS (100% TAMIL, NO BROWSER PROMPT/ALERT)
+         MODALS & OVERLAYS
     ========================================================== -->
+
+    <!-- Create / Edit Folder Modal -->
+    <div id="folderModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-xl">
+            <div class="flex items-center justify-between">
+                <h3 id="folderModalTitle" class="text-base font-bold text-slate-900">புதிய கோப்புறை உருவாக்கு</h3>
+                <button id="closeFolderModalBtn" type="button" class="min-w-[36px] min-h-[36px] rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center" aria-label="மூடு">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <input type="hidden" id="editingFolderId" />
+            <div>
+                <label for="folderNameInput" class="block text-xs font-bold text-slate-700 mb-1.5">கோப்புறை பெயர் *</label>
+                <input id="folderNameInput" type="text" placeholder="எ.கா: மசாலா, பருப்பு வகைகள், எண்ணெய்" class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 focus:border-emerald-600 focus:bg-white focus:outline-none" />
+            </div>
+            <div id="folderModalError" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></div>
+            <div class="flex flex-col gap-2">
+                <button id="saveFolderBtn" type="button" class="w-full min-h-[48px] rounded-xl bg-emerald-600 text-white font-bold text-sm">சேமிக்கவும்</button>
+                <button id="deleteFolderBtn" type="button" class="hidden w-full min-h-[44px] rounded-xl bg-red-50 text-red-700 border border-red-200 font-bold text-xs">இந்தக் கோப்புறையை நீக்கு</button>
+            </div>
+        </div>
+    </div>
 
     <!-- Delete Confirmation Modal -->
     <div id="deleteConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
@@ -699,7 +791,7 @@
                     </svg>
                 </button>
             </div>
-            <p class="text-xs text-slate-600 leading-relaxed">உங்கள் அனைத்துப் பொருட்களையும் கோப்பாகப் பதிவிறக்கலாம் அல்லது பழைய காப்புக் கோப்பை மீட்டெடுக்கலாம்.</p>
+            <p class="text-xs text-slate-600 leading-relaxed">உங்கள் அனைத்துப் பொருட்களையும் கோப்புறைகளையும் கோப்பாகப் பதிவிறக்கலாம் அல்லது மீட்டெடுக்கலாம்.</p>
             <div class="space-y-2.5">
                 <button id="exportBackupBtn" type="button" class="w-full min-h-[48px] rounded-xl bg-emerald-600 text-white font-bold text-sm">
                     காப்பு கோப்பைப் பதிவிறக்கு
@@ -774,21 +866,11 @@
     <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-[90vw] px-4 py-3 rounded-2xl bg-slate-900 text-white text-sm font-semibold shadow-xl text-center"></div>
 
     <script>
-        /**
-         * =====================================================================
-         * மளிகை விலை கணிப்பான் (Tamil-First Smart Grocery Calculator)
-         * - IndexedDB ('TamilGroceryDB' v1): products & settings stores
-         * - 100% Tamil UI, Noto Sans Tamil, Crisp Inline SVG Icons
-         * - 5 Mobile-First Screens + Calculator A (Amount->Weight) & Calculator B (Weight->Price)
-         * - Dynamic PWA Manifest + Safe Service Worker + Offline Banner
-         * =====================================================================
-         */
-
         // ==========================================
         // 1. CONSTANTS & SAMPLE DATA
         // ==========================================
         const DB_NAME = 'TamilGroceryDB';
-        const DB_VERSION = 1;
+        const DB_VERSION = 2; // Safe upgrade from v1 -> v2 (adds folders store, preserves all existing products!)
 
         const GRAM_OPTIONS = [
             { value: 50, label: '50 கி' },
@@ -814,15 +896,15 @@
         const UNIT_LABELS = { KG: 'கிலோ', LITER: 'லிட்டர்', PIECE: 'எண்ணிக்கை' };
 
         const SAMPLE_PRODUCTS = [
-            { tamil_name: 'மல்லித்தூள்', english_name: 'Coriander Powder', search_aliases: ['மல்லி தூள்', 'மல்லி', 'malli', 'malli thool', 'dhania'], category: 'GRAMS', base_price: 130, base_unit: 'KG', available_options: [50, 100, 250, 500, 750, 1000] },
-            { tamil_name: 'சீரகம்', english_name: 'Cumin Seeds', search_aliases: ['சீரக', 'jeeragam', 'seeragam', 'cumin', 'jeera'], category: 'GRAMS', base_price: 130, base_unit: 'KG', available_options: [50, 100, 200, 250, 500, 750, 1000] },
-            { tamil_name: 'மஞ்சள் தூள்', english_name: 'Turmeric Powder', search_aliases: ['மஞ்சள்தூள்', 'மஞ்சள்', 'manjal', 'manjal thool', 'turmeric'], category: 'GRAMS', base_price: 240, base_unit: 'KG', available_options: [50, 100, 250, 500, 1000] },
-            { tamil_name: 'கடுகு', english_name: 'Mustard Seeds', search_aliases: ['kadugu', 'mustard'], category: 'GRAMS', base_price: 160, base_unit: 'KG', available_options: [50, 100, 250, 500, 1000] },
-            { tamil_name: 'மிளகாய்த்தூள்', english_name: 'Chilli Powder', search_aliases: ['மிளகாய் தூள்', 'மிளகாய்', 'milagai', 'milagai thool', 'chilli'], category: 'GRAMS', base_price: 320, base_unit: 'KG', available_options: [50, 100, 250, 500, 750, 1000] },
-            { tamil_name: 'பாசிப்பருப்பு', english_name: 'Moong Dal', search_aliases: ['பாசி பருப்பு', 'pasi paruppu', 'pasiparuppu', 'moong dal'], category: 'GRAMS', base_price: 140, base_unit: 'KG', available_options: [100, 250, 500, 750, 1000] },
-            { tamil_name: 'நல்லெண்ணெய்', english_name: 'Gingelly Oil', search_aliases: ['nallennai', 'sesame oil', 'எண்ணெய்'], category: 'LITERS', base_price: 360, base_unit: 'LITER', available_options: [100, 200, 250, 500, 1000] },
-            { tamil_name: 'சமையல் எண்ணெய்', english_name: 'Cooking Oil', search_aliases: ['ennai', 'samayal ennai', 'sunflower oil', 'oil'], category: 'LITERS', base_price: 140, base_unit: 'LITER', available_options: [100, 200, 250, 500, 1000] },
-            { tamil_name: 'மேரி கோல்ட் பிஸ்கட்', english_name: 'Marie Gold Biscuit', search_aliases: ['பிஸ்கட்', 'மேரி கோல்ட்', 'marie gold', 'biscuit'], category: 'PIECE', base_price: 10, base_unit: 'PIECE', available_options: [] }
+            { tamil_name: 'மல்லித்தூள்', english_name: 'Coriander Powder', search_aliases: ['மல்லி தூள்', 'மல்லி', 'malli', 'malli thool', 'dhania'], category: 'GRAMS', base_price: 130, base_unit: 'KG', available_options: [50, 100, 250, 500, 750, 1000], folder_id: null },
+            { tamil_name: 'சீரகம்', english_name: 'Cumin Seeds', search_aliases: ['சீரக', 'jeeragam', 'seeragam', 'cumin', 'jeera'], category: 'GRAMS', base_price: 130, base_unit: 'KG', available_options: [50, 100, 200, 250, 500, 750, 1000], folder_id: null },
+            { tamil_name: 'மஞ்சள் தூள்', english_name: 'Turmeric Powder', search_aliases: ['மஞ்சள்தூள்', 'மஞ்சள்', 'manjal', 'manjal thool', 'turmeric'], category: 'GRAMS', base_price: 240, base_unit: 'KG', available_options: [50, 100, 250, 500, 1000], folder_id: null },
+            { tamil_name: 'கடுகு', english_name: 'Mustard Seeds', search_aliases: ['kadugu', 'mustard'], category: 'GRAMS', base_price: 160, base_unit: 'KG', available_options: [50, 100, 250, 500, 1000], folder_id: null },
+            { tamil_name: 'மிளகாய்த்தூள்', english_name: 'Chilli Powder', search_aliases: ['மிளகாய் தூள்', 'மிளகாய்', 'milagai', 'milagai thool', 'chilli'], category: 'GRAMS', base_price: 320, base_unit: 'KG', available_options: [50, 100, 250, 500, 750, 1000], folder_id: null },
+            { tamil_name: 'பாசிப்பருப்பு', english_name: 'Moong Dal', search_aliases: ['பாசி பருப்பு', 'pasi paruppu', 'pasiparuppu', 'moong dal'], category: 'GRAMS', base_price: 140, base_unit: 'KG', available_options: [100, 250, 500, 750, 1000], folder_id: null },
+            { tamil_name: 'நல்லெண்ணெய்', english_name: 'Gingelly Oil', search_aliases: ['nallennai', 'sesame oil', 'எண்ணெய்'], category: 'LITERS', base_price: 360, base_unit: 'LITER', available_options: [100, 200, 250, 500, 1000], folder_id: null },
+            { tamil_name: 'சமையல் எண்ணெய்', english_name: 'Cooking Oil', search_aliases: ['ennai', 'samayal ennai', 'sunflower oil', 'oil'], category: 'LITERS', base_price: 140, base_unit: 'LITER', available_options: [100, 200, 250, 500, 1000], folder_id: null },
+            { tamil_name: 'மேரி கோல்ட் பிஸ்கட்', english_name: 'Marie Gold Biscuit', search_aliases: ['பிஸ்கட்', 'மேரி கோல்ட்', 'marie gold', 'biscuit'], category: 'PIECE', base_price: 10, base_unit: 'PIECE', available_options: [], folder_id: null }
         ];
 
         // ==========================================
@@ -854,11 +936,10 @@
                 document.head.appendChild(link);
             } catch (_) {}
 
-            // Safe Service Worker registration (gracefully skipped in unsupported sandboxes)
             if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
                 try {
                     const swCode = `
-                        const CACHE = 'maligai-pwa-v1';
+                        const CACHE = 'maligai-pwa-v2';
                         self.addEventListener('install', e => { self.skipWaiting(); });
                         self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
                         self.addEventListener('fetch', e => {
@@ -877,7 +958,6 @@
                 } catch (_) {}
             }
 
-            // Offline status banner listener
             const updateOnlineStatus = () => {
                 document.getElementById('offlineBanner').classList.toggle('hidden', navigator.onLine);
             };
@@ -887,7 +967,7 @@
         }
 
         // ==========================================
-        // 3. INDEXEDDB DATABASE LAYER ('TamilGroceryDB' v1)
+        // 3. INDEXEDDB DATABASE LAYER ('TamilGroceryDB' v2)
         // ==========================================
         const DB = {
             instance: null,
@@ -908,6 +988,10 @@
                         }
                         if (!db.objectStoreNames.contains('settings')) {
                             db.createObjectStore('settings', { keyPath: 'key' });
+                        }
+                        if (!db.objectStoreNames.contains('folders')) {
+                            const fStore = db.createObjectStore('folders', { keyPath: 'id', autoIncrement: true });
+                            fStore.createIndex('name', 'name', { unique: false });
                         }
                     };
                     req.onsuccess = (e) => { this.instance = e.target.result; resolve(this.instance); };
@@ -956,6 +1040,7 @@
                     base_price: Number(product.base_price),
                     base_unit: product.category === 'GRAMS' ? 'KG' : product.category === 'LITERS' ? 'LITER' : 'PIECE',
                     available_options: product.category === 'PIECE' ? [] : [...(product.available_options || [])].map(Number).sort((a, b) => a - b),
+                    folder_id: product.folder_id ? Number(product.folder_id) : null,
                     is_active: true,
                     created_at: now,
                     updated_at: now
@@ -990,6 +1075,7 @@
                     base_price: Number(updates.base_price),
                     base_unit: updates.category === 'GRAMS' ? 'KG' : updates.category === 'LITERS' ? 'LITER' : 'PIECE',
                     available_options: updates.category === 'PIECE' ? [] : [...(updates.available_options || [])].map(Number).sort((a, b) => a - b),
+                    folder_id: updates.folder_id !== undefined ? (updates.folder_id ? Number(updates.folder_id) : null) : (current.folder_id || null),
                     is_active: true,
                     created_at: current.created_at || new Date().toISOString(),
                     updated_at: new Date().toISOString()
@@ -1000,6 +1086,23 @@
                     const req = tx.objectStore('products').put(updatedRecord);
                     req.onsuccess = () => resolve(updatedRecord);
                     req.onerror = () => reject(new Error('மாற்றங்களைச் சேமிக்க முடியவில்லை.'));
+                });
+            },
+
+            async moveProductToFolder(productId, folderId) {
+                const current = await this.getProductById(productId);
+                if (!current) return;
+                const db = await this.open();
+                const updated = {
+                    ...current,
+                    folder_id: folderId ? Number(folderId) : null,
+                    updated_at: new Date().toISOString()
+                };
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction('products', 'readwrite');
+                    const req = tx.objectStore('products').put(updated);
+                    req.onsuccess = () => resolve(updated);
+                    req.onerror = () => reject(new Error('பொருளை நகர்த்த முடியவில்லை.'));
                 });
             },
 
@@ -1020,6 +1123,70 @@
                     const req = tx.objectStore('products').clear();
                     req.onsuccess = () => resolve(true);
                     req.onerror = () => reject(new Error('பொருட்களை அழிக்க முடியவில்லை.'));
+                });
+            },
+
+            // --- FOLDERS CRUD ---
+            async getAllFolders() {
+                const db = await this.open();
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction('folders', 'readonly');
+                    const req = tx.objectStore('folders').getAll();
+                    req.onsuccess = () => {
+                        const list = req.result || [];
+                        list.sort((a, b) => a.name.localeCompare(b.name, 'ta'));
+                        resolve(list);
+                    };
+                    req.onerror = () => reject(new Error('கோப்புறைகளைப் படிக்க முடியவில்லை.'));
+                });
+            },
+
+            async addFolder(name) {
+                const existing = await this.getAllFolders();
+                const norm = normalizeTamil(name);
+                if (existing.some(f => normalizeTamil(f.name) === norm)) {
+                    throw new Error('இந்தப் பெயரில் கோப்புறை ஏற்கனவே உள்ளது.');
+                }
+                const db = await this.open();
+                const rec = { name: name.trim(), created_at: new Date().toISOString() };
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction('folders', 'readwrite');
+                    const req = tx.objectStore('folders').add(rec);
+                    req.onsuccess = () => resolve({ ...rec, id: req.result });
+                    req.onerror = () => reject(new Error('கோப்புறையை உருவாக்க முடியவில்லை.'));
+                });
+            },
+
+            async updateFolder(id, name) {
+                const existing = await this.getAllFolders();
+                const norm = normalizeTamil(name);
+                if (existing.some(f => f.id !== Number(id) && normalizeTamil(f.name) === norm)) {
+                    throw new Error('இந்தப் பெயரில் வேறு கோப்புறை உள்ளது.');
+                }
+                const db = await this.open();
+                const rec = { id: Number(id), name: name.trim(), updated_at: new Date().toISOString() };
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction('folders', 'readwrite');
+                    const req = tx.objectStore('folders').put(rec);
+                    req.onsuccess = () => resolve(rec);
+                    req.onerror = () => reject(new Error('கோப்புறையைப் புதுப்பிக்க முடியவில்லை.'));
+                });
+            },
+
+            async deleteFolder(id) {
+                // First unassign all products in this folder (never delete products!)
+                const products = await this.getAllProducts();
+                for (const p of products) {
+                    if (Number(p.folder_id) === Number(id)) {
+                        await this.moveProductToFolder(p.id, null);
+                    }
+                }
+                const db = await this.open();
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction('folders', 'readwrite');
+                    const req = tx.objectStore('folders').delete(Number(id));
+                    req.onsuccess = () => resolve(true);
+                    req.onerror = () => reject(new Error('கோப்புறையை நீக்க முடியவில்லை.'));
                 });
             },
 
@@ -1107,29 +1274,22 @@
 
                 let rank = 999;
 
-                // Tier 1: Exact Tamil
                 if (tLower === qLower) rank = 1;
-                // Tier 2: Normalized Tamil (ignoring spaces)
                 else if (qNormTamil && tNorm === qNormTamil) rank = 2;
-                // Tier 3: Exact English
                 else if (eLower && eLower === qLower) rank = 3;
-                // Tier 4: Exact Alias
                 else if (aliases.some(a => a.toLowerCase() === qLower || (qNormAlpha && normalizeAlpha(a) === qNormAlpha))) rank = 4;
-                // Tier 5: Prefix Tamil / English / Tanglish
                 else if (
                     tLower.startsWith(qLower) ||
                     (qNormTamil && tNorm.startsWith(qNormTamil)) ||
                     (eLower && eLower.startsWith(qLower)) ||
                     aliases.some(a => a.toLowerCase().startsWith(qLower) || (qNormAlpha && normalizeAlpha(a).startsWith(qNormAlpha)))
                 ) rank = 5;
-                // Tier 6: Partial Match
                 else if (
                     tLower.includes(qLower) ||
                     (qNormTamil && tNorm.includes(qNormTamil)) ||
                     (eLower && eLower.includes(qLower)) ||
                     aliases.some(a => a.toLowerCase().includes(qLower) || (qNormTamil && normalizeTamil(a).includes(qNormTamil)))
                 ) rank = 6;
-                // Tier 7: Simple Fuzzy / Levenshtein Fallback (never overrides exact)
                 else if (qNormTamil.length >= 3) {
                     const candidates = [tNorm, eNorm, ...aliases.map(a => normalizeAlpha(a))].filter(Boolean);
                     const minDist = Math.min(...candidates.map(c => levenshtein(qNormTamil, c)));
@@ -1148,7 +1308,9 @@
         // ==========================================
         const State = {
             products: [],
+            folders: [],
             selectedProduct: null,
+            activeFolderFilter: 'ALL', // 'ALL', 'UNASSIGNED', or numeric folder id
             listCategoryFilter: 'ALL',
             addCategory: 'GRAMS',
             addSelectedOptions: [50, 100, 250, 500, 1000],
@@ -1162,6 +1324,7 @@
 
         let toastTimer = null;
         let searchDebounce = null;
+        let listSearchDebounce = null;
 
         function formatRupees(val) {
             const num = Number(val);
@@ -1189,10 +1352,18 @@
             window.scrollTo({ top: 0, behavior: 'instant' });
         }
 
-        async function refreshProductsFromDB() {
+        function getFolderName(folderId) {
+            if (!folderId) return '';
+            const f = State.folders.find(x => Number(x.id) === Number(folderId));
+            return f ? f.name : '';
+        }
+
+        async function refreshDataFromDB() {
             try {
+                State.folders = await DB.getAllFolders();
                 State.products = await DB.getAllProducts();
                 renderMainSearch();
+                renderFoldersBar();
                 renderProductsList();
             } catch (err) {
                 const errBanner = document.getElementById('mainErrorBanner');
@@ -1202,70 +1373,17 @@
         }
 
         // ==========================================
-        // 6. SCREEN 1: MAIN SEARCH & VOICE (ta-IN)
+        // 6. REUSABLE TAMIL VOICE SEARCH (ta-IN)
         // ==========================================
-        function renderMainSearch() {
-            const query = document.getElementById('mainSearchInput').value.trim();
-            const listEl = document.getElementById('mainResultsList');
-            const emptyDbEl = document.getElementById('emptyDbState');
-            const noMatchEl = document.getElementById('noSearchMatchState');
-            const metaEl = document.getElementById('searchResultsMeta');
-            const countEl = document.getElementById('searchResultsCount');
-
-            document.getElementById('clearMainSearchBtn').classList.toggle('hidden', !query);
-
-            if (State.products.length === 0) {
-                listEl.innerHTML = '';
-                metaEl.classList.add('hidden');
-                noMatchEl.classList.add('hidden');
-                emptyDbEl.classList.remove('hidden');
-                return;
-            }
-
-            emptyDbEl.classList.add('hidden');
-            const matches = searchProducts(State.products, query);
-
-            if (matches.length === 0) {
-                listEl.innerHTML = '';
-                metaEl.classList.add('hidden');
-                noMatchEl.classList.remove('hidden');
-                return;
-            }
-
-            noMatchEl.classList.add('hidden');
-            metaEl.classList.remove('hidden');
-            countEl.textContent = query ? `கண்டறியப்பட்டவை: ${matches.length}` : `அனைத்துப் பொருட்கள்: ${matches.length}`;
-
-            listEl.innerHTML = matches.map(p => {
-                const catLabel = CATEGORY_LABELS[p.category] || p.category;
-                const unitLabel = UNIT_LABELS[p.base_unit] || p.base_unit;
-                return `
-                    <button type="button" data-open-calc="${p.id}" class="w-full text-left bg-white rounded-2xl border border-slate-200 hover:border-emerald-500 active:scale-[0.99] p-4 flex items-center justify-between gap-3 shadow-xs transition-all">
-                        <div class="min-w-0">
-                            <p class="text-base font-bold text-slate-900 truncate">${escapeHTML(p.tamil_name)}</p>
-                            <span class="inline-block mt-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">${catLabel}</span>
-                        </div>
-                        <div class="text-right shrink-0">
-                            <p class="text-base font-bold text-emerald-700">${formatRupees(p.base_price)}</p>
-                            <p class="text-xs font-semibold text-slate-500">/ ${unitLabel}</p>
-                        </div>
-                    </button>
-                `;
-            }).join('');
-
-            listEl.querySelectorAll('[data-open-calc]').forEach(btn => {
-                btn.addEventListener('click', () => openCalculatorScreen(Number(btn.getAttribute('data-open-calc'))));
-            });
-        }
-
-        function initVoiceSearch() {
+        function attachVoiceSearch(config) {
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            const voiceBtn = document.getElementById('voiceSearchBtn');
-            const banner = document.getElementById('voiceStatusBanner');
-            const statusText = document.getElementById('voiceStatusText');
-            const pulseDot = document.getElementById('voicePulseDot');
-            const stopBtn = document.getElementById('stopVoiceBtn');
-            const errBanner = document.getElementById('mainErrorBanner');
+            const voiceBtn = document.getElementById(config.btnId);
+            const inputEl = document.getElementById(config.inputId);
+            const banner = document.getElementById(config.bannerId);
+            const statusText = document.getElementById(config.statusTextId);
+            const pulseDot = document.getElementById(config.pulseDotId);
+            const stopBtn = document.getElementById(config.stopBtnId);
+            const errBanner = document.getElementById(config.errBannerId);
 
             voiceBtn.addEventListener('click', () => {
                 errBanner.classList.add('hidden');
@@ -1299,11 +1417,11 @@
                     recognition.onresult = (event) => {
                         const transcript = (event.results[0][0].transcript || '').trim();
                         if (transcript) {
-                            document.getElementById('mainSearchInput').value = transcript;
+                            inputEl.value = transcript;
                             statusText.textContent = `கேட்ட சொல்: "${transcript}"`;
                             pulseDot.classList.add('hidden');
                             stopBtn.classList.add('hidden');
-                            renderMainSearch();
+                            config.onSearch();
                         }
                     };
 
@@ -1341,7 +1459,68 @@
         }
 
         // ==========================================
-        // 7. SCREEN 2: CALCULATOR A & CALCULATOR B
+        // 7. SCREEN 1: MAIN SEARCH RENDERING
+        // ==========================================
+        function renderMainSearch() {
+            const query = document.getElementById('mainSearchInput').value.trim();
+            const listEl = document.getElementById('mainResultsList');
+            const emptyDbEl = document.getElementById('emptyDbState');
+            const noMatchEl = document.getElementById('noSearchMatchState');
+            const metaEl = document.getElementById('searchResultsMeta');
+            const countEl = document.getElementById('searchResultsCount');
+
+            document.getElementById('clearMainSearchBtn').classList.toggle('hidden', !query);
+
+            if (State.products.length === 0) {
+                listEl.innerHTML = '';
+                metaEl.classList.add('hidden');
+                noMatchEl.classList.add('hidden');
+                emptyDbEl.classList.remove('hidden');
+                return;
+            }
+
+            emptyDbEl.classList.add('hidden');
+            const matches = searchProducts(State.products, query);
+
+            if (matches.length === 0) {
+                listEl.innerHTML = '';
+                metaEl.classList.add('hidden');
+                noMatchEl.classList.remove('hidden');
+                return;
+            }
+
+            noMatchEl.classList.add('hidden');
+            metaEl.classList.remove('hidden');
+            countEl.textContent = query ? `கண்டறியப்பட்டவை: ${matches.length}` : `அனைத்துப் பொருட்கள்: ${matches.length}`;
+
+            listEl.innerHTML = matches.map(p => {
+                const catLabel = CATEGORY_LABELS[p.category] || p.category;
+                const unitLabel = UNIT_LABELS[p.base_unit] || p.base_unit;
+                const fName = getFolderName(p.folder_id);
+                return `
+                    <button type="button" data-open-calc="${p.id}" class="w-full text-left bg-white rounded-2xl border border-slate-200 hover:border-emerald-500 active:scale-[0.99] p-4 flex items-center justify-between gap-3 shadow-xs transition-all">
+                        <div class="min-w-0">
+                            <p class="text-base font-bold text-slate-900 truncate">${escapeHTML(p.tamil_name)}</p>
+                            <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+                                <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">${catLabel}</span>
+                                ${fName ? `<span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">📁 ${escapeHTML(fName)}</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <p class="text-base font-bold text-emerald-700">${formatRupees(p.base_price)}</p>
+                            <p class="text-xs font-semibold text-slate-500">/ ${unitLabel}</p>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            listEl.querySelectorAll('[data-open-calc]').forEach(btn => {
+                btn.addEventListener('click', () => openCalculatorScreen(Number(btn.getAttribute('data-open-calc'))));
+            });
+        }
+
+        // ==========================================
+        // 8. SCREEN 2: CALCULATOR A & CALCULATOR B
         // ==========================================
         async function openCalculatorScreen(productId) {
             const product = await DB.getProductById(productId);
@@ -1372,17 +1551,12 @@
 
                 const isGrams = product.category === 'GRAMS';
                 document.getElementById('calcTableTitle').textContent = isGrams ? 'எடை வாரியான விலை' : 'அளவு வாரியான விலை';
-
-                // Calculator A labels
                 document.getElementById('amountCalcTitle').textContent = isGrams ? 'தொகைக்கு ஏற்ப எடை கணக்கீடு' : 'தொகைக்கு ஏற்ப அளவு கணக்கீடு';
                 document.getElementById('amountCalcResultLabel').textContent = isGrams ? 'கொடுக்க வேண்டிய எடை' : 'கொடுக்க வேண்டிய அளவு';
-
-                // Calculator B labels (MANDATORY NEW FEATURE)
                 document.getElementById('weightCalcTitle').textContent = isGrams ? 'எடைக்கு ஏற்ப விலை கணக்கீடு' : 'அளவுக்கு ஏற்ப விலை கணக்கீடு';
                 document.getElementById('weightCalcInputLabel').textContent = isGrams ? 'எத்தனை கிராம் கொடுக்க வேண்டும்?' : 'எத்தனை மில்லி லிட்டர் கொடுக்க வேண்டும்?';
                 document.getElementById('weightCalcUnitSuffix').textContent = isGrams ? 'கிராம்' : 'மி.லி';
 
-                // Dynamic Price Table (only enabled options)
                 const optionDefs = isGrams ? GRAM_OPTIONS : LITER_OPTIONS;
                 const enabledSet = new Set((product.available_options || []).map(Number));
                 const enabledDefs = optionDefs.filter(opt => enabledSet.has(opt.value));
@@ -1406,7 +1580,6 @@
             navigateTo('screen-calculator');
         }
 
-        // Calculator A: Amount -> Weight / Volume
         function updateCalcA() {
             const product = State.selectedProduct;
             if (!product || product.category === 'PIECE') return;
@@ -1415,11 +1588,7 @@
             const errEl = document.getElementById('amountCalcError');
             const resBox = document.getElementById('amountCalcResultBox');
 
-            if (!raw) {
-                errEl.classList.add('hidden');
-                resBox.classList.add('hidden');
-                return;
-            }
+            if (!raw) { errEl.classList.add('hidden'); resBox.classList.add('hidden'); return; }
 
             const amount = Number(raw);
             if (!isFinite(amount) || amount <= 0) {
@@ -1447,7 +1616,6 @@
             document.getElementById('amountCalcResultBox').classList.add('hidden');
         }
 
-        // Calculator B: Weight / Volume -> Price
         function updateCalcB() {
             const product = State.selectedProduct;
             if (!product || product.category === 'PIECE') return;
@@ -1456,11 +1624,7 @@
             const errEl = document.getElementById('weightCalcError');
             const resBox = document.getElementById('weightCalcResultBox');
 
-            if (!raw) {
-                errEl.classList.add('hidden');
-                resBox.classList.add('hidden');
-                return;
-            }
+            if (!raw) { errEl.classList.add('hidden'); resBox.classList.add('hidden'); return; }
 
             const entered = Number(raw);
             if (!isFinite(entered) || entered <= 0) {
@@ -1488,7 +1652,6 @@
             document.getElementById('weightCalcResultBox').classList.add('hidden');
         }
 
-        // Piece Calculator
         function updatePieceCalculation() {
             const product = State.selectedProduct;
             if (!product || product.category !== 'PIECE') return;
@@ -1510,14 +1673,107 @@
         }
 
         // ==========================================
-        // 8. SCREEN 3: PRODUCT LIST DASHBOARD
+        // 9. SCREEN 3: FOLDERS + DRAG & DROP + LIST
         // ==========================================
+        function renderFoldersBar() {
+            const bar = document.getElementById('foldersBar');
+            const unassignedCount = State.products.filter(p => !p.folder_id).length;
+
+            const chips = [
+                { id: 'ALL', label: `அனைத்தும் (${State.products.length})`, droppable: false },
+                { id: 'UNASSIGNED', label: `கோப்புறை இல்லாதவை (${unassignedCount})`, droppable: true, targetId: '' },
+                ...State.folders.map(f => {
+                    const cnt = State.products.filter(p => Number(p.folder_id) === Number(f.id)).length;
+                    return { id: String(f.id), label: `📁 ${escapeHTML(f.name)} (${cnt})`, droppable: true, targetId: String(f.id) };
+                })
+            ];
+
+            bar.innerHTML = chips.map(c => {
+                const active = String(State.activeFolderFilter) === String(c.id);
+                return `
+                    <button
+                        type="button"
+                        data-folder-chip="${c.id}"
+                        ${c.droppable ? `data-drop-folder="${c.targetId}"` : ''}
+                        class="folder-chip min-h-[38px] px-3 rounded-xl border-2 text-xs font-bold whitespace-nowrap transition-all shrink-0 ${
+                            active
+                                ? 'border-amber-500 bg-amber-50 text-amber-900'
+                                : 'border-slate-200 bg-slate-50 text-slate-700'
+                        }"
+                    >${c.label}</button>
+                `;
+            }).join('');
+
+            bar.querySelectorAll('[data-folder-chip]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    State.activeFolderFilter = btn.getAttribute('data-folder-chip');
+                    renderFoldersBar();
+                    renderProductsList();
+                });
+
+                // Desktop HTML5 Drag & Drop target
+                if (btn.hasAttribute('data-drop-folder')) {
+                    btn.addEventListener('dragover', (e) => {
+                        e.preventDefault();
+                        btn.classList.add('folder-drop-active');
+                    });
+                    btn.addEventListener('dragleave', () => btn.classList.remove('folder-drop-active'));
+                    btn.addEventListener('drop', async (e) => {
+                        e.preventDefault();
+                        btn.classList.remove('folder-drop-active');
+                        const prodId = Number(e.dataTransfer.getData('text/plain'));
+                        const targetFolderId = btn.getAttribute('data-drop-folder') || null;
+                        if (prodId) await handleDropProductToFolder(prodId, targetFolderId);
+                    });
+                }
+            });
+
+            // Show "Edit Folder" button only when a custom folder is selected
+            const manageBtn = document.getElementById('manageActiveFolderBtn');
+            const heading = document.getElementById('activeFolderHeading');
+            if (State.activeFolderFilter === 'ALL') {
+                heading.textContent = 'அனைத்துப் பொருட்கள்';
+                manageBtn.classList.add('hidden');
+            } else if (State.activeFolderFilter === 'UNASSIGNED') {
+                heading.textContent = 'கோப்புறை இல்லாத பொருட்கள்';
+                manageBtn.classList.add('hidden');
+            } else {
+                const fName = getFolderName(State.activeFolderFilter);
+                heading.textContent = `📁 ${fName}`;
+                manageBtn.classList.remove('hidden');
+            }
+        }
+
+        async function handleDropProductToFolder(productId, targetFolderId) {
+            const prod = State.products.find(p => Number(p.id) === Number(productId));
+            if (!prod) return;
+            await DB.moveProductToFolder(productId, targetFolderId);
+            await refreshDataFromDB();
+            if (targetFolderId) {
+                showToast(`"${prod.tamil_name}" → "${getFolderName(targetFolderId)}" கோப்புறையில் சேர்க்கப்பட்டது.`);
+            } else {
+                showToast(`"${prod.tamil_name}" கோப்புறையிலிருந்து நீக்கப்பட்டது.`);
+            }
+        }
+
         function renderProductsList() {
             const query = document.getElementById('listSearchInput').value.trim();
+            document.getElementById('clearListSearchBtn').classList.toggle('hidden', !query);
+
             const container = document.getElementById('productsListContainer');
             const badge = document.getElementById('productsCountBadge');
 
+            // Apply smart search engine first
             let filtered = searchProducts(State.products, query);
+
+            // Apply folder filter
+            if (State.activeFolderFilter === 'UNASSIGNED') {
+                filtered = filtered.filter(p => !p.folder_id);
+            } else if (State.activeFolderFilter !== 'ALL') {
+                filtered = filtered.filter(p => Number(p.folder_id) === Number(State.activeFolderFilter));
+            }
+
+            // Apply category filter
             if (State.listCategoryFilter !== 'ALL') {
                 filtered = filtered.filter(p => p.category === State.listCategoryFilter);
             }
@@ -1527,7 +1783,7 @@
             if (filtered.length === 0) {
                 container.innerHTML = `
                     <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-500">
-                        பொருட்கள் எதுவும் இல்லை. மேலே உள்ள (+) பொத்தானை அழுத்திச் சேர்க்கவும்.
+                        பொருட்கள் எதுவும் இல்லை.
                     </div>
                 `;
                 return;
@@ -1536,15 +1792,30 @@
             container.innerHTML = filtered.map(p => {
                 const catLabel = CATEGORY_LABELS[p.category] || p.category;
                 const unitLabel = UNIT_LABELS[p.base_unit] || p.base_unit;
+                const fName = getFolderName(p.folder_id);
                 return `
-                    <div data-row-calc="${p.id}" class="bg-white rounded-2xl border border-slate-200 px-4 py-3.5 flex items-center justify-between gap-3 shadow-xs cursor-pointer active:bg-emerald-50/40 transition-colors">
+                    <div data-row-calc="${p.id}" draggable="true" class="product-drag-row bg-white rounded-2xl border border-slate-200 px-3 py-3.5 flex items-center justify-between gap-2.5 shadow-xs cursor-pointer active:bg-emerald-50/40 transition-colors">
+                        <!-- Drag Handle (Touch & Desktop) -->
+                        <div data-drag-handle="${p.id}" data-drag-name="${escapeHTML(p.tamil_name)}" class="drag-handle min-w-[34px] min-h-[44px] rounded-lg text-slate-400 hover:text-emerald-700 flex items-center justify-center shrink-0" title="கோப்புறைக்கு இழுத்துப் போடவும்">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <circle cx="9" cy="6" r="1.6"></circle>
+                                <circle cx="15" cy="6" r="1.6"></circle>
+                                <circle cx="9" cy="12" r="1.6"></circle>
+                                <circle cx="15" cy="12" r="1.6"></circle>
+                                <circle cx="9" cy="18" r="1.6"></circle>
+                                <circle cx="15" cy="18" r="1.6"></circle>
+                            </svg>
+                        </div>
+
                         <div class="min-w-0 flex-1">
                             <p class="text-base font-bold text-slate-900 truncate">${escapeHTML(p.tamil_name)}</p>
-                            <div class="flex items-center gap-2 mt-1">
+                            <div class="flex items-center gap-1.5 mt-1 flex-wrap">
                                 <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${catLabel}</span>
                                 <span class="text-sm font-bold text-emerald-700">${formatRupees(p.base_price)} / ${unitLabel}</span>
+                                ${fName ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">📁 ${escapeHTML(fName)}</span>` : ''}
                             </div>
                         </div>
+
                         <button type="button" data-edit-id="${p.id}" class="min-w-[44px] min-h-[44px] rounded-xl text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 active:scale-95 flex items-center justify-center shrink-0 transition-all" aria-label="திருத்து">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                 <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
@@ -1555,25 +1826,95 @@
                 `;
             }).join('');
 
+            // Row click -> Calculator
             container.querySelectorAll('[data-row-calc]').forEach(row => {
                 row.addEventListener('click', () => openCalculatorScreen(Number(row.getAttribute('data-row-calc'))));
+                // Desktop DragStart
+                row.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', row.getAttribute('data-row-calc'));
+                    row.classList.add('dragging-row');
+                });
+                row.addEventListener('dragend', () => row.classList.remove('dragging-row'));
             });
+
+            // Edit pencil button
             container.querySelectorAll('[data-edit-id]').forEach(btn => {
                 btn.addEventListener('click', (e) => {
                     e.stopPropagation();
                     openEditScreen(Number(btn.getAttribute('data-edit-id')));
                 });
             });
+
+            // Mobile Touch Drag & Drop on Drag Handle
+            container.querySelectorAll('[data-drag-handle]').forEach(handle => {
+                let ghost = null;
+                let currentDropEl = null;
+                const prodId = Number(handle.getAttribute('data-drag-handle'));
+                const prodName = handle.getAttribute('data-drag-name');
+                const parentRow = handle.closest('.product-drag-row');
+
+                handle.addEventListener('click', (e) => e.stopPropagation());
+
+                handle.addEventListener('touchstart', (e) => {
+                    e.stopPropagation();
+                    const touch = e.touches[0];
+                    parentRow.classList.add('dragging-row');
+                    ghost = document.createElement('div');
+                    ghost.className = 'drag-ghost';
+                    ghost.textContent = `📦 ${prodName}`;
+                    ghost.style.left = touch.clientX + 'px';
+                    ghost.style.top = touch.clientY + 'px';
+                    document.body.appendChild(ghost);
+                }, { passive: true });
+
+                handle.addEventListener('touchmove', (e) => {
+                    if (!ghost) return;
+                    e.preventDefault();
+                    const touch = e.touches[0];
+                    ghost.style.left = touch.clientX + 'px';
+                    ghost.style.top = touch.clientY + 'px';
+
+                    const elBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+                    const dropTarget = elBelow ? elBelow.closest('[data-drop-folder]') : null;
+
+                    if (currentDropEl && currentDropEl !== dropTarget) {
+                        currentDropEl.classList.remove('folder-drop-active');
+                    }
+                    if (dropTarget) {
+                        dropTarget.classList.add('folder-drop-active');
+                    }
+                    currentDropEl = dropTarget;
+                }, { passive: false });
+
+                handle.addEventListener('touchend', async () => {
+                    parentRow.classList.remove('dragging-row');
+                    if (ghost) { ghost.remove(); ghost = null; }
+                    if (currentDropEl) {
+                        currentDropEl.classList.remove('folder-drop-active');
+                        const targetFolderId = currentDropEl.getAttribute('data-drop-folder') || null;
+                        currentDropEl = null;
+                        await handleDropProductToFolder(prodId, targetFolderId);
+                    }
+                });
+            });
+        }
+
+        function populateFolderSelect(selectId, selectedFolderId) {
+            const sel = document.getElementById(selectId);
+            sel.innerHTML = `<option value="">கோப்புறை இல்லை</option>` +
+                State.folders.map(f => `<option value="${f.id}" ${Number(selectedFolderId) === Number(f.id) ? 'selected' : ''}>📁 ${escapeHTML(f.name)}</option>`).join('');
         }
 
         // ==========================================
-        // 9. SCREENS 4 & 5: ADD & EDIT PRODUCT FORMS
+        // 10. SCREENS 4 & 5: ADD & EDIT PRODUCT FORMS
         // ==========================================
         function openAddScreen() {
             document.getElementById('addProductForm').reset();
             document.getElementById('addFormError').classList.add('hidden');
             State.addCategory = 'GRAMS';
             State.addSelectedOptions = [50, 100, 250, 500, 1000];
+            const defaultFolder = (State.activeFolderFilter !== 'ALL' && State.activeFolderFilter !== 'UNASSIGNED') ? State.activeFolderFilter : '';
+            populateFolderSelect('addFolderSelect', defaultFolder);
             renderCategoryFormUI('add');
             navigateTo('screen-add');
         }
@@ -1591,6 +1932,7 @@
             document.getElementById('editEnglishName').value = product.english_name || '';
             document.getElementById('editAliases').value = normalizeAliasesArray(product.search_aliases).join(', ');
             document.getElementById('editBasePrice').value = product.base_price;
+            populateFolderSelect('editFolderSelect', product.folder_id || '');
 
             State.editCategory = product.category;
             State.editSelectedOptions = [...(product.available_options || [])].map(Number);
@@ -1676,12 +2018,13 @@
         }
 
         // ==========================================
-        // 10. BACKUP / RESTORE & PIN LOCK
+        // 11. BACKUP / RESTORE & PIN LOCK
         // ==========================================
         async function exportBackupJSON() {
             try {
-                const all = await DB.getAllProducts();
-                const payload = { app: 'TamilGroceryDB', version: DB_VERSION, exported_at: new Date().toISOString(), products: all };
+                const allProducts = await DB.getAllProducts();
+                const allFolders = await DB.getAllFolders();
+                const payload = { app: 'TamilGroceryDB', version: DB_VERSION, exported_at: new Date().toISOString(), folders: allFolders, products: allProducts };
                 const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
@@ -1696,13 +2039,20 @@
         }
 
         async function executeRestore(mode) {
-            const items = State.pendingRestoreData;
-            if (!Array.isArray(items) || items.length === 0) return;
+            const payload = State.pendingRestoreData;
+            if (!payload || !Array.isArray(payload.products) || payload.products.length === 0) return;
 
             try {
                 if (mode === 'replace') await DB.clearAllProducts();
+                if (Array.isArray(payload.folders)) {
+                    for (const f of payload.folders) {
+                        if (f.name) {
+                            try { await DB.addFolder(f.name); } catch (_) {}
+                        }
+                    }
+                }
                 let addedCount = 0;
-                for (const item of items) {
+                for (const item of payload.products) {
                     if (!item.tamil_name || !item.category || !item.base_price) continue;
                     try {
                         await DB.addProduct(item);
@@ -1712,7 +2062,7 @@
                 State.pendingRestoreData = null;
                 document.getElementById('restoreConfirmPanel').classList.add('hidden');
                 document.getElementById('backupModal').classList.add('hidden');
-                await refreshProductsFromDB();
+                await refreshDataFromDB();
                 showToast(`${addedCount} பொருட்கள் மீட்டெடுக்கப்பட்டன.`);
             } catch (_) {
                 showToast('மீட்டெடுப்பதில் பிழை ஏற்பட்டது.');
@@ -1743,11 +2093,11 @@
         }
 
         // ==========================================
-        // 11. EVENT LISTENERS & BOOTSTRAP
+        // 12. EVENT LISTENERS & BOOTSTRAP
         // ==========================================
         function bindEvents() {
             // Navigation
-            document.getElementById('goToProductsBtn').addEventListener('click', () => { renderProductsList(); navigateTo('screen-products'); });
+            document.getElementById('goToProductsBtn').addEventListener('click', () => { renderFoldersBar(); renderProductsList(); navigateTo('screen-products'); });
             document.getElementById('productsBackBtn').addEventListener('click', () => navigateTo('screen-search'));
             document.getElementById('calcBackBtn').addEventListener('click', () => navigateTo('screen-search'));
             document.getElementById('calcEditBtn').addEventListener('click', () => { if (State.selectedProduct) openEditScreen(State.selectedProduct.id); });
@@ -1763,11 +2113,11 @@
                 for (const p of SAMPLE_PRODUCTS) {
                     try { await DB.addProduct(p); count++; } catch (_) {}
                 }
-                await refreshProductsFromDB();
+                await refreshDataFromDB();
                 showToast(`${count} மாதிரி பொருட்கள் சேர்க்கப்பட்டன.`);
             });
 
-            // Screen 1 Search (Debounced 100ms)
+            // Screen 1 Search & Voice
             document.getElementById('mainSearchInput').addEventListener('input', () => {
                 clearTimeout(searchDebounce);
                 searchDebounce = setTimeout(renderMainSearch, 100);
@@ -1778,11 +2128,105 @@
                 renderMainSearch();
                 document.getElementById('mainSearchInput').focus();
             });
+            attachVoiceSearch({
+                btnId: 'voiceSearchBtn',
+                inputId: 'mainSearchInput',
+                bannerId: 'voiceStatusBanner',
+                statusTextId: 'voiceStatusText',
+                pulseDotId: 'voicePulseDot',
+                stopBtnId: 'stopVoiceBtn',
+                errBannerId: 'mainErrorBanner',
+                onSearch: renderMainSearch
+            });
 
-            // Screen 2 Calculators (A, B, and Piece)
+            // Screen 3 Search & Voice (Identical Smart Engine!)
+            document.getElementById('listSearchInput').addEventListener('input', () => {
+                clearTimeout(listSearchDebounce);
+                listSearchDebounce = setTimeout(renderProductsList, 100);
+            });
+            document.getElementById('clearListSearchBtn').addEventListener('click', () => {
+                document.getElementById('listSearchInput').value = '';
+                document.getElementById('listVoiceStatusBanner').classList.add('hidden');
+                renderProductsList();
+                document.getElementById('listSearchInput').focus();
+            });
+            attachVoiceSearch({
+                btnId: 'listVoiceSearchBtn',
+                inputId: 'listSearchInput',
+                bannerId: 'listVoiceStatusBanner',
+                statusTextId: 'listVoiceStatusText',
+                pulseDotId: 'listVoicePulseDot',
+                stopBtnId: 'stopListVoiceBtn',
+                errBannerId: 'listErrorBanner',
+                onSearch: renderProductsList
+            });
+
+            // Folder Modal Events
+            document.getElementById('createFolderBtn').addEventListener('click', () => {
+                document.getElementById('folderModalTitle').textContent = 'புதிய கோப்புறை உருவாக்கு';
+                document.getElementById('editingFolderId').value = '';
+                document.getElementById('folderNameInput').value = '';
+                document.getElementById('folderModalError').classList.add('hidden');
+                document.getElementById('deleteFolderBtn').classList.add('hidden');
+                document.getElementById('folderModal').classList.remove('hidden');
+                document.getElementById('folderNameInput').focus();
+            });
+
+            document.getElementById('manageActiveFolderBtn').addEventListener('click', () => {
+                const f = State.folders.find(x => String(x.id) === String(State.activeFolderFilter));
+                if (!f) return;
+                document.getElementById('folderModalTitle').textContent = 'கோப்புறை திருத்து';
+                document.getElementById('editingFolderId').value = f.id;
+                document.getElementById('folderNameInput').value = f.name;
+                document.getElementById('folderModalError').classList.add('hidden');
+                document.getElementById('deleteFolderBtn').classList.remove('hidden');
+                document.getElementById('folderModal').classList.remove('hidden');
+            });
+
+            document.getElementById('closeFolderModalBtn').addEventListener('click', () => {
+                document.getElementById('folderModal').classList.add('hidden');
+            });
+
+            document.getElementById('saveFolderBtn').addEventListener('click', async () => {
+                const id = document.getElementById('editingFolderId').value;
+                const name = document.getElementById('folderNameInput').value.trim();
+                const errEl = document.getElementById('folderModalError');
+                errEl.classList.add('hidden');
+                if (!name) {
+                    errEl.textContent = 'கோப்புறை பெயரை உள்ளிடவும்.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                try {
+                    if (id) {
+                        await DB.updateFolder(id, name);
+                        showToast('கோப்புறை பெயர் மாற்றப்பட்டது.');
+                    } else {
+                        const created = await DB.addFolder(name);
+                        State.activeFolderFilter = String(created.id);
+                        showToast('புதிய கோப்புறை உருவாக்கப்பட்டது.');
+                    }
+                    document.getElementById('folderModal').classList.add('hidden');
+                    await refreshDataFromDB();
+                } catch (err) {
+                    errEl.textContent = err.message || 'சேமிக்க முடியவில்லை.';
+                    errEl.classList.remove('hidden');
+                }
+            });
+
+            document.getElementById('deleteFolderBtn').addEventListener('click', async () => {
+                const id = document.getElementById('editingFolderId').value;
+                if (!id) return;
+                await DB.deleteFolder(id);
+                State.activeFolderFilter = 'ALL';
+                document.getElementById('folderModal').classList.add('hidden');
+                await refreshDataFromDB();
+                showToast('கோப்புறை நீக்கப்பட்டது (பொருட்கள் பாதுகாப்பாக உள்ளன).');
+            });
+
+            // Screen 2 Calculators
             document.getElementById('amountCalcInput').addEventListener('input', updateCalcA);
             document.getElementById('resetCalcABtn').addEventListener('click', resetCalcA);
-
             document.getElementById('weightCalcInput').addEventListener('input', updateCalcB);
             document.getElementById('resetCalcBBtn').addEventListener('click', resetCalcB);
 
@@ -1802,14 +2246,13 @@
                 updatePieceCalculation();
             });
 
-            // Screen 3 Search & Category Filter
-            document.getElementById('listSearchInput').addEventListener('input', renderProductsList);
+            // Screen 3 Category Filter
             document.querySelectorAll('.filter-chip').forEach(chip => {
                 chip.addEventListener('click', () => {
                     State.listCategoryFilter = chip.getAttribute('data-filter');
                     document.querySelectorAll('.filter-chip').forEach(c => {
                         const active = c.getAttribute('data-filter') === State.listCategoryFilter;
-                        c.className = 'filter-chip min-h-[38px] px-3.5 rounded-xl text-xs font-bold whitespace-nowrap ' +
+                        c.className = 'filter-chip min-h-[34px] px-3 rounded-xl text-xs font-bold whitespace-nowrap ' +
                             (active ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700');
                     });
                     renderProductsList();
@@ -1833,6 +2276,7 @@
                 const tamil_name = document.getElementById('addTamilName').value.trim();
                 const english_name = document.getElementById('addEnglishName').value.trim();
                 const search_aliases = normalizeAliasesArray(document.getElementById('addAliases').value);
+                const folder_id = document.getElementById('addFolderSelect').value || null;
                 const base_price = Number(document.getElementById('addBasePrice').value);
 
                 if (!tamil_name) { errEl.textContent = 'தமிழ் பொருள் பெயரைக் கட்டாயம் உள்ளிடவும்.'; errEl.classList.remove('hidden'); return; }
@@ -1840,8 +2284,8 @@
                 if (State.addCategory !== 'PIECE' && State.addSelectedOptions.length === 0) { errEl.textContent = 'குறைந்தது ஒரு அளவையாவது தேர்வு செய்யவும்.'; errEl.classList.remove('hidden'); return; }
 
                 try {
-                    await DB.addProduct({ tamil_name, english_name, search_aliases, category: State.addCategory, base_price, available_options: State.addSelectedOptions });
-                    await refreshProductsFromDB();
+                    await DB.addProduct({ tamil_name, english_name, search_aliases, folder_id, category: State.addCategory, base_price, available_options: State.addSelectedOptions });
+                    await refreshDataFromDB();
                     showToast('புதிய பொருள் வெற்றிகரமாகச் சேமிக்கப்பட்டது.');
                     navigateTo('screen-products');
                 } catch (err) {
@@ -1868,6 +2312,7 @@
                 const tamil_name = document.getElementById('editTamilName').value.trim();
                 const english_name = document.getElementById('editEnglishName').value.trim();
                 const search_aliases = normalizeAliasesArray(document.getElementById('editAliases').value);
+                const folder_id = document.getElementById('editFolderSelect').value || null;
                 const base_price = Number(document.getElementById('editBasePrice').value);
 
                 if (!tamil_name) { errEl.textContent = 'தமிழ் பொருள் பெயரைக் கட்டாயம் உள்ளிடவும்.'; errEl.classList.remove('hidden'); return; }
@@ -1875,8 +2320,8 @@
                 if (State.editCategory !== 'PIECE' && State.editSelectedOptions.length === 0) { errEl.textContent = 'குறைந்தது ஒரு அளவையாவது தேர்வு செய்யவும்.'; errEl.classList.remove('hidden'); return; }
 
                 try {
-                    await DB.updateProduct(id, { tamil_name, english_name, search_aliases, category: State.editCategory, base_price, available_options: State.editSelectedOptions });
-                    await refreshProductsFromDB();
+                    await DB.updateProduct(id, { tamil_name, english_name, search_aliases, folder_id, category: State.editCategory, base_price, available_options: State.editSelectedOptions });
+                    await refreshDataFromDB();
                     showToast('மாற்றங்கள் சேமிக்கப்பட்டன.');
                     navigateTo('screen-products');
                 } catch (err) {
@@ -1897,7 +2342,7 @@
                 try {
                     await DB.deleteProduct(State.selectedProduct.id);
                     document.getElementById('deleteConfirmModal').classList.add('hidden');
-                    await refreshProductsFromDB();
+                    await refreshDataFromDB();
                     showToast('பொருள் நீக்கப்பட்டது.');
                     navigateTo('screen-products');
                 } catch (err) {
@@ -1919,13 +2364,14 @@
                 reader.onload = () => {
                     try {
                         const parsed = JSON.parse(reader.result);
-                        const list = Array.isArray(parsed) ? parsed : parsed.products;
-                        if (!Array.isArray(list) || list.length === 0) {
+                        const products = Array.isArray(parsed) ? parsed : parsed.products;
+                        const folders = Array.isArray(parsed.folders) ? parsed.folders : [];
+                        if (!Array.isArray(products) || products.length === 0) {
                             showToast('சரியான காப்புக் கோப்பு இல்லை.');
                             return;
                         }
-                        State.pendingRestoreData = list;
-                        document.getElementById('restoreSummaryText').textContent = `${list.length} பொருட்கள் கண்டறியப்பட்டன. எவ்வாறு மீட்டெடுக்க வேண்டும்?`;
+                        State.pendingRestoreData = { products, folders };
+                        document.getElementById('restoreSummaryText').textContent = `${products.length} பொருட்கள் கண்டறியப்பட்டன. எவ்வாறு மீட்டெடுக்க வேண்டும்?`;
                         document.getElementById('restoreConfirmPanel').classList.remove('hidden');
                     } catch (_) {
                         showToast('கோப்பைப் படிக்க முடியவில்லை.');
@@ -1991,11 +2437,9 @@
         window.addEventListener('DOMContentLoaded', async () => {
             setupPWA();
             bindEvents();
-            initVoiceSearch();
             await initPinLock();
-            await refreshProductsFromDB();
+            await refreshDataFromDB();
         });
     </script>
 </body>
 </html>
-```
